@@ -1,0 +1,31 @@
+---
+import NewsletterForm from '../forms/NewsletterForm.astro';
+---
+
+<section class="relative py-24 md:py-36 border-t border-[var(--color-border)] overflow-hidden reveal">
+  <!-- Hex constellation backdrop -->
+  <svg class="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id="hex-bg" width="100" height="86.6" patternUnits="userSpaceOnUse">
+        <path d="M50 5 93 30v46L50 101 7 76V30Z" fill="none" stroke="#D4B87A" stroke-width="0.6" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#hex-bg)" />
+  </svg>
+
+  <div class="relative container-wide grid md:grid-cols-2 gap-12 items-center">
+    <div>
+      <p class="meta mb-4 text-[var(--color-accent-2)]">Newsletter + SMS</p>
+      <h2 class="editorial-h2 text-balance">Hear it first.<br/><span class="italic font-normal">Always.</span></h2>
+      <p class="mt-6 body-lg text-[var(--color-fg)]/75 max-w-md text-pretty">
+        Release drops, pre-saves, tour announcements, open office hours. Twice a month. No filler.
+      </p>
+    </div>
+    <div>
+      <NewsletterForm variant="full" />
+      <p class="meta-sm mt-4 text-[var(--color-text-muted)]">
+        You can unsubscribe anytime. We'll never sell your data. Cookie-free.
+      </p>
+    </div>
+  </div>
+</section>

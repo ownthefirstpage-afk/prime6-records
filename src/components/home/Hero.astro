@@ -1,0 +1,86 @@
+---
+// Full-viewport hero: peter-08 (console, waveforms) with dark gradient + parallax.
+---
+<section class="relative min-h-[100dvh] w-full overflow-hidden">
+  <!-- Background image with parallax -->
+  <div class="absolute inset-0" data-parallax>
+    <img
+      src="/images/peter/peter-08.jpg"
+      alt=""
+      fetchpriority="high"
+      loading="eager"
+      decoding="async"
+      class="h-full w-full object-cover object-center scale-[1.08]"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/95"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent"></div>
+  </div>
+
+  <!-- Floating hex watermark -->
+  <svg class="absolute top-[10%] right-[-8%] w-[520px] opacity-[0.08] pointer-events-none" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M50 2 95 27v46L50 98 5 73V27Z" stroke="#D4B87A" stroke-width="0.4" fill="none" />
+    <path d="M50 14 84 33v34L50 86 16 67V33Z" stroke="#D4B87A" stroke-width="0.3" fill="none" />
+    <path d="M50 26 74 39v22L50 74 26 61V39Z" stroke="#D4B87A" stroke-width="0.25" fill="none" />
+  </svg>
+
+  <div class="relative container-wide min-h-[100dvh] flex flex-col justify-end pb-20 pt-40">
+    <div class="max-w-[90%] md:max-w-[75%]">
+      <div class="flex items-center gap-3 mb-8">
+        <span class="size-2 rounded-full bg-[var(--color-accent-2)] animate-pulse"></span>
+        <span class="meta">EST. TORONTO · 2024</span>
+      </div>
+
+      <h1 class="hero-display text-balance">
+        <span class="block overflow-hidden"><span class="block" data-reveal-y>PRIME<span class="text-[var(--color-accent-2)]">6</span></span></span>
+        <span class="block overflow-hidden"><span class="block text-[var(--color-text-muted)]" data-reveal-y style="animation-delay:120ms">RECORDS.</span></span>
+      </h1>
+
+      <p class="mt-8 meta-lg">Toronto · Global · Prime</p>
+
+      <p class="mt-6 max-w-xl text-pretty text-[var(--color-fg)]/80 body-lg">
+        An independent record label built by artists, run like a business. Six sides of the same hexagon — A&amp;R, production, distribution, marketing, sync, live. Signed small. Built to last.
+      </p>
+
+      <div class="mt-10 flex flex-wrap gap-4">
+        <a href="#roster" class="btn-base btn-primary">
+          <span>Hear The Roster</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </a>
+        <a href="/submit" class="btn-base btn-ghost">
+          <span>Submit Demo</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="absolute bottom-8 left-0 right-0 container-wide flex items-end justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-12 w-px bg-[var(--color-border)]"></div>
+        <div>
+          <p class="meta-sm">Scroll</p>
+          <p class="font-display text-xl">6 sections below</p>
+        </div>
+      </div>
+      <p class="hidden md:block meta-sm max-w-[200px] text-right">
+        "Built by artists.<br/>Run like a business."
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  [data-reveal-y] { animation: rvy 900ms cubic-bezier(0.22,1,0.36,1) both; }
+  @keyframes rvy { from { transform: translateY(105%); } to { transform: translateY(0); } }
+</style>
+
+<script>
+  // Parallax on hero background
+  const bg = document.querySelector<HTMLElement>('[data-parallax]');
+  if (bg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const onScroll = () => {
+      const y = window.scrollY;
+      bg.style.transform = `translateY(${y * 0.25}px)`;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>

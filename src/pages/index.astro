@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import LatestRelease from '../components/home/LatestRelease.astro';
+import RosterMarquee from '../components/home/RosterMarquee.astro';
+import FeaturedRoster from '../components/home/FeaturedRoster.astro';
+import FounderStory from '../components/home/FounderStory.astro';
+import LatestJournal from '../components/home/LatestJournal.astro';
+import UpcomingShows from '../components/home/UpcomingShows.astro';
+import MerchTeaser from '../components/home/MerchTeaser.astro';
+import PressStrip from '../components/home/PressStrip.astro';
+import SubmitCTA from '../components/home/SubmitCTA.astro';
+import Newsletter from '../components/home/Newsletter.astro';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MusicGroup',
+    name: 'Prime6 Records',
+    foundingLocation: 'Toronto, Canada',
+    genre: ['Hip-Hop', 'R&B', 'Afrobeats', 'Pop', 'Alternative', 'Amapiano'],
+    url: 'https://prime6records.com',
+  },
+];
+---
+
+<Base
+  title="Prime6 Records"
+  description="Prime6 Records — Toronto-based independent record label. Built by artists. Run like a business. Submit a demo, license a sync, hear the roster."
+  jsonLd={jsonLd}
+>
+  <Hero />
+  <LatestRelease />
+  <RosterMarquee />
+  <FeaturedRoster />
+  <FounderStory />
+  <LatestJournal />
+  <UpcomingShows />
+  <MerchTeaser />
+  <PressStrip />
+  <SubmitCTA />
+  <Newsletter />
+</Base>

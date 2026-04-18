@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+const artists = await getCollection('artists');
+const row1 = artists;
+const row2 = [...artists].reverse();
+---
+
+<section class="relative py-24 md:py-32 border-y border-[var(--color-border)] overflow-hidden reveal">
+  <div class="container-wide mb-10 flex items-end justify-between gap-4">
+    <div>
+      <p class="meta mb-3">The Roster · 06 artists</p>
+      <h2 class="editorial-h2">Small. On purpose.</h2>
+    </div>
+    <a href="/artists" class="meta-lg link-underline">All Artists →</a>
+  </div>
+
+  <!-- Row 1 -->
+  <div class="overflow-hidden mask-fade-x">
+    <div class="marquee" style="--marquee-duration: 55s; --marquee-gap: 3rem;">
+      {
+        [...row1, ...row1].map((a) => (
+          <a
+            href={`/artists/${a.slug}`}
+            class="group flex items-center gap-6 shrink-0 hover:text-[var(--color-accent-2)] transition-colors"
+          >
+            <span class="font-display text-[clamp(3rem,8vw,7rem)] leading-none tracking-[-0.03em] whitespace-nowrap">
+              {a.data.name}
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="opacity-40 group-hover:opacity-100">
+              <path d="M12 2 21.5 7.25v9.5L12 22 2.5 16.75v-9.5Z" />
+            </svg>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Row 2: reverse -->
+  <div class="overflow-hidden mask-fade-x mt-6">
+    <div class="marquee marquee-reverse" style="--marquee-duration: 65s; --marquee-gap: 3rem;">
+      {
+        [...row2, ...row2].map((a) => (
+          <span class="flex items-center gap-6 shrink-0 text-[var(--color-text-muted)]">
+            <span class="font-display italic text-[clamp(2.5rem,6vw,5rem)] leading-none tracking-[-0.02em] whitespace-nowrap">
+              {a.data.genre.join(' · ')}
+            </span>
+            <span class="meta">{a.data.hometown}</span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+</style>

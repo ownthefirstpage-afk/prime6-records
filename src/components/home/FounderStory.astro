@@ -1,0 +1,70 @@
+---
+import { getEntry } from 'astro:content';
+const about = await getEntry('pages', 'about');
+const short = "Peter E. spent twenty years watching good records get handled badly. Prime6 is the label he wishes had existed for the artists he grew up with.";
+---
+
+<section class="relative py-24 md:py-36 border-y border-[var(--color-border)] reveal overflow-hidden">
+  <div class="container-wide grid md:grid-cols-[1fr_1.1fr] gap-10 md:gap-20 items-center">
+    <!-- Image column with architectural frame -->
+    <div class="relative">
+      <div class="relative overflow-hidden border border-[var(--color-border)]">
+        <img
+          src="/images/peter/peter-12.jpg"
+          alt="Peter E., founder of Prime6 Records, at the SSL console"
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[4/5] object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+      </div>
+
+      <!-- Caption block -->
+      <div class="absolute -top-4 -left-4 bg-[var(--color-bg)] border border-[var(--color-border)] px-4 py-2">
+        <p class="meta-sm">Peter E. · Founder</p>
+      </div>
+      <div class="absolute -bottom-5 -right-5 bg-[var(--color-accent)] px-5 py-3">
+        <p class="font-mono text-[10px] tracking-[0.22em] uppercase">EST. 2024</p>
+      </div>
+    </div>
+
+    <!-- Text column -->
+    <div>
+      <p class="meta mb-5">Founder · Label Story</p>
+      <h2 class="editorial-h2 text-balance mb-8">
+        Built by artists.<br/>
+        <span class="italic font-normal text-[var(--color-text-muted)]">Run like a business.</span>
+      </h2>
+      <p class="body-lg text-[var(--color-fg)]/85 text-pretty max-w-xl">
+        {short}
+      </p>
+      <p class="body-lg mt-5 text-[var(--color-fg)]/75 text-pretty max-w-xl">
+        Twenty years inside the industry — major labels in New York and Los Angeles, independent A&amp;R in Toronto, Lagos, and London. In 2024 he came home to build the structure Canadian indie deserves.
+      </p>
+
+      <div class="mt-10 flex flex-wrap gap-6">
+        <a href="/about" class="btn-base btn-ghost">
+          <span>Read The Full Story</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href="/for-artists" class="meta-lg self-center link-underline">Our Services →</a>
+      </div>
+
+      <!-- Stat strip -->
+      <dl class="mt-14 grid grid-cols-3 gap-6 border-t border-[var(--color-border)] pt-8 max-w-lg">
+        <div>
+          <dt class="meta-sm mb-2">Artists</dt>
+          <dd class="font-display text-3xl">06</dd>
+        </div>
+        <div>
+          <dt class="meta-sm mb-2">Country</dt>
+          <dd class="font-display text-3xl">CA<span class="text-[var(--color-accent-2)]">·</span>GLOBAL</dd>
+        </div>
+        <div>
+          <dt class="meta-sm mb-2">Masters</dt>
+          <dd class="font-display text-3xl">100<span class="text-[var(--color-accent-2)]">%</span></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>

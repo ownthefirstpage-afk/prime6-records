@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import CoverArt from '../ui/CoverArt.astro';
+const artists = (await getCollection('artists')).filter((a) => a.data.featured).slice(0, 6);
+---
+
+<section id="roster" class="relative py-24 md:py-32 container-wide reveal">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-14">
+    <div>
+      <p class="meta mb-3">Featured · Current Roster</p>
+      <h2 class="editorial-h2 text-balance">Six sides. Six voices.</h2>
+    </div>
+    <p class="max-w-sm text-[var(--color-text-muted)] text-pretty">
+      Every signing goes through every desk. We don't sign for volume — we sign for fit.
+    </p>
+  </div>
+
+  <!-- Honeycomb layout: 3 on top, offset 3 on bottom -->
+  <div class="grid grid-cols-2 md:grid-cols-6 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+    {
+      artists.map((a, i) => (
+        <a
+          href={`/artists/${a.slug}`}
+          class="group relative bg-[var(--color-bg)] aspect-[4/5] overflow-hidden block"
+        >
+          <CoverArt
+            title={a.data.name}
+            artist={a.data.name}
+            seed={`artist-${a.slug}`}
+            src={a.data.portrait}
+            aspect="wide"
+            class="h-full w-full [&>img]:grayscale group-hover:[&>img]:grayscale-0 [&>img]:transition-all [&>img]:duration-700 [&>svg]:h-full"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+          <div class="absolute inset-0 bg-[var(--color-accent)]/0 group-hover:bg-[var(--color-accent)]/50 transition-colors duration-500 mix-blend-multiply"></div>
+          <div class="absolute bottom-4 left-4 right-4">
+            <p class="meta-sm text-[var(--color-accent-2)] mb-1">{String(i + 1).padStart(2, '0')}</p>
+            <p class="font-display text-xl md:text-2xl leading-none tracking-[-0.02em]">{a.data.name}</p>
+            <p class="meta-sm mt-2 opacity-80">{a.data.genre.join(' · ')}</p>
+          </div>
+          <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-500">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M7 17L17 7M9 7h8v8"/>
+            </svg>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <p class="mt-10 meta text-center text-[var(--color-text-muted)]">
+    6 artists · 0 openings · Submissions reviewed manually
+  </p>
+</section>

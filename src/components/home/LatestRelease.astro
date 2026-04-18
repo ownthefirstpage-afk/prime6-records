@@ -1,0 +1,96 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import CoverArt from '../ui/CoverArt.astro';
+import { formatDateLong } from '../../lib/utils';
+
+const homepage = await getEntry('pages', 'homepage');
+const pinnedSlug = homepage?.data.latestReleaseSlug;
+const releases = await getCollection('releases');
+const sorted = releases.sort((a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime());
+const release = (pinnedSlug && releases.find((r) => r.slug === pinnedSlug)) ?? sorted[0];
+const artist = await getEntry(release.data.artist);
+---
+
+<section class="relative py-24 md:py-32 container-wide reveal">
+  <div class="flex items-end justify-between mb-12 flex-wrap gap-4">
+    <div>
+      <p class="meta mb-3">Latest Release · {release.data.type}</p>
+      <h2 class="editorial-h2 text-balance">{release.data.title}</h2>
+      <p class="mt-2 text-[var(--color-text-muted)] body-lg">
+        {artist?.data.name} · {formatDateLong(release.data.releaseDate)}
+      </p>
+    </div>
+    <a href={`/releases/${release.slug}`} class="meta-lg link-underline">View Release →</a>
+  </div>
+
+  <div class="grid md:grid-cols-[1.1fr_1fr] gap-8 md:gap-12 items-start">
+    <div class="relative group">
+      <CoverArt
+        title={release.data.title}
+        artist={artist?.data.name}
+        seed={release.slug}
+        src={release.data.coverArt}
+        class="shadow-2xl shadow-black/60"
+        loading="eager"
+      />
+      <!-- Floating catalog number -->
+      {release.data.catalogNumber && (
+        <div class="absolute -bottom-3 -right-3 bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-1.5">
+          <p class="meta-sm">{release.data.catalogNumber}</p>
+        </div>
+      )}
+    </div>
+
+    <div class="space-y-10">
+      <!-- Tracklist -->
+      <div>
+        <p class="meta mb-4">Tracklist</p>
+        <ol class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+          {release.data.tracklist.map((t) => (
+            <li class="flex items-center gap-4 py-3 group/track">
+              <span class="meta w-8 tabular-nums">{String(t.number).padStart(2, '0')}</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-display text-lg truncate">
+                  {t.title}
+                  {t.features && <span class="text-[var(--color-text-muted)] text-base"> · feat. {t.features}</span>}
+                </p>
+              </div>
+              {t.previewUrl && (
+                <button
+                  type="button"
+                  data-play={t.previewUrl}
+                  data-title={t.title}
+                  data-artist={artist?.data.name ?? ''}
+                  data-cover={release.data.coverArt ?? ''}
+                  aria-label={`Preview ${t.title}`}
+                  class="size-8 grid place-items-center border border-[var(--color-border)] hover:border-[var(--color-accent-2)] hover:text-[var(--color-accent-2)] transition-colors"
+                >
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
+                </button>
+              )}
+              <span class="meta tabular-nums text-[var(--color-text-muted)]">{t.duration}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <!-- Streaming grid -->
+      <div>
+        <p class="meta mb-4">Listen</p>
+        <div class="grid grid-cols-2 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+          {Object.entries(release.data.streamingLinks ?? {}).filter(([, url]) => !!url).map(([k, url]) => (
+            <a
+              href={url as string}
+              target="_blank"
+              rel="noopener"
+              class="bg-[var(--color-bg)] hover:bg-[var(--color-muted)] px-4 py-4 flex items-center justify-between transition-colors group/s"
+            >
+              <span class="meta capitalize">{k.replace(/([A-Z])/g, ' $1').trim()}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="opacity-60 group-hover/s:opacity-100 group-hover/s:translate-x-0.5 transition-all"><path d="M7 17L17 7M9 7h8v8"/></svg>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

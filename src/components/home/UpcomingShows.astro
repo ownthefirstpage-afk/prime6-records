@@ -1,0 +1,61 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import { formatMonthDay } from '../../lib/utils';
+const now = Date.now();
+const events = (await getCollection('events'))
+  .filter((e) => e.data.date.getTime() > now)
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
+  .slice(0, 5);
+
+const enriched = await Promise.all(
+  events.map(async (e) => ({
+    ...e,
+    artistName: (await getEntry(e.data.artist))?.data.name ?? 'TBA',
+  })),
+);
+---
+
+<section class="relative py-24 md:py-32 border-y border-[var(--color-border)] reveal">
+  <div class="container-wide">
+    <div class="flex items-end justify-between flex-wrap gap-4 mb-12">
+      <div>
+        <p class="meta mb-3">Upcoming · Next 5</p>
+        <h2 class="editorial-h2">Shows.</h2>
+      </div>
+      <a href="/events" class="meta-lg link-underline">All Dates →</a>
+    </div>
+
+    <ol class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+      {
+        enriched.map((e) => {
+          const { month, day, year, weekday } = formatMonthDay(e.data.date);
+          return (
+            <li class="grid grid-cols-[auto_1fr_auto] md:grid-cols-[140px_1fr_1fr_auto] items-center gap-5 py-6 group hover:bg-[var(--color-muted)]/40 transition-colors px-2 md:px-4">
+              <div class="flex items-baseline gap-2">
+                <span class="font-display text-4xl md:text-5xl tabular-nums leading-none">{day}</span>
+                <div class="flex flex-col">
+                  <span class="meta">{month}</span>
+                  <span class="meta-sm text-[var(--color-text-muted)]">{year}</span>
+                </div>
+              </div>
+              <div>
+                <p class="font-display text-2xl md:text-3xl tracking-[-0.02em] leading-none">{e.artistName}</p>
+                <p class="meta-sm mt-2 text-[var(--color-text-muted)]">{weekday} · {e.data.venue}</p>
+              </div>
+              <p class="hidden md:block meta">{e.data.city}, {e.data.country}</p>
+              <div>
+                {e.data.soldOut ? (
+                  <span class="btn-base btn-gold pointer-events-none">Sold Out</span>
+                ) : (
+                  <a href={e.data.ticketUrl ?? '#'} target="_blank" rel="noopener" class="btn-base btn-ghost">
+                    Tickets <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</section>

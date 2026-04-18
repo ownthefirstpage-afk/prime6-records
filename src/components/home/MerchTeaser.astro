@@ -1,0 +1,40 @@
+---
+const items = [
+  { name: 'Hexagon Tour Tee', price: 'CAD 48', sku: 'PR6-APP-001' },
+  { name: 'NORTH GATE Vinyl (Ltd.)', price: 'CAD 42', sku: 'PR6-VIN-001' },
+  { name: 'Champagne Patch Cap', price: 'CAD 55', sku: 'PR6-APP-002' },
+  { name: 'Studio Crew Hoodie', price: 'CAD 120', sku: 'PR6-APP-003' },
+];
+---
+
+<section class="container-wide py-24 md:py-32 reveal">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-12">
+    <div>
+      <p class="meta mb-3">Store · Limited</p>
+      <h2 class="editorial-h2">Wear the six.</h2>
+    </div>
+    <a href="/store" class="meta-lg link-underline">Enter The Store →</a>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+    {
+      items.map((it, i) => (
+        <a href="/store" class="block bg-[var(--color-bg)] p-5 hover:bg-[var(--color-muted)] transition-colors group">
+          <div class="aspect-square bg-gradient-to-br from-[#141820] to-[#0A0A0A] mb-4 grid place-items-center relative overflow-hidden">
+            <svg width="100%" height="100%" viewBox="0 0 120 120" class="absolute inset-0 opacity-20">
+              <path d="M60 8 108 32v56L60 112 12 88V32Z" fill="none" stroke="#D4B87A" stroke-width="0.6"/>
+              <path d="M60 24 92 41v38L60 96 28 79V41Z" fill="none" stroke="#1B3A6B" stroke-width="0.5"/>
+            </svg>
+            <span class="font-display text-5xl opacity-90 relative z-[1]">P<span class="text-[var(--color-accent-2)]">6</span></span>
+            <span class="absolute bottom-2 right-2 meta-sm text-[var(--color-text-muted)]">{String(i + 1).padStart(2, '0')} / 04</span>
+          </div>
+          <p class="font-display text-lg leading-tight">{it.name}</p>
+          <div class="mt-2 flex items-center justify-between">
+            <p class="meta-sm text-[var(--color-text-muted)]">{it.sku}</p>
+            <p class="font-mono text-xs tracking-wider">{it.price}</p>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</section>

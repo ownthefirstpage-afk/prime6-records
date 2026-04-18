@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import { formatDate } from '../../lib/utils';
+const posts = (await getCollection('journal')).sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()).slice(0, 3);
+---
+
+<section class="container-wide py-24 md:py-32 reveal">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-12">
+    <div>
+      <p class="meta mb-3">Journal · Latest</p>
+      <h2 class="editorial-h2">From the label.</h2>
+    </div>
+    <a href="/journal" class="meta-lg link-underline">All Posts →</a>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+    {
+      posts.map((p, i) => (
+        <a href={`/journal/${p.slug}`} class="group block bg-[var(--color-bg)] hover:bg-[var(--color-muted)] transition-colors">
+          <div class="aspect-[16/10] overflow-hidden border-b border-[var(--color-border)]">
+            {p.data.heroImage ? (
+              <img src={p.data.heroImage} alt="" loading="lazy" class="h-full w-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.04] transition-all duration-700" />
+            ) : (
+              <div class="h-full w-full bg-[var(--color-accent)]/20 grid place-items-center">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#D4B87A" stroke-width="0.5" class="opacity-50">
+                  <path d="M12 2 21.5 7.25v9.5L12 22 2.5 16.75v-9.5Z" />
+                </svg>
+              </div>
+            )}
+          </div>
+          <div class="p-6 md:p-7">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="meta text-[var(--color-accent-2)]">{p.data.category}</span>
+              <span class="meta-sm text-[var(--color-text-muted)]">{formatDate(p.data.publishedAt)}</span>
+            </div>
+            <h3 class="font-display text-2xl md:text-3xl leading-[1.05] tracking-[-0.02em] text-balance mb-4 group-hover:text-[var(--color-accent-2)] transition-colors">
+              {p.data.title}
+            </h3>
+            <p class="text-sm text-[var(--color-text-muted)] leading-relaxed line-clamp-3">{p.data.excerpt}</p>
+            <p class="meta mt-5 inline-flex items-center gap-2">
+              Read <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </p>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</section>
