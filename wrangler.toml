@@ -1,0 +1,14 @@
+name = "prime6-records"
+compatibility_date = "2026-04-18"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+[vars]
+PUBLIC_SITE_URL = "https://prime6records.com"
+
+# KV namespace for rate limiting submissions — create via:
+#   wrangler kv:namespace create RATE_LIMIT
+# then set the id here + in Cloudflare Pages dashboard.
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"

@@ -1,0 +1,40 @@
+{
+  "name": "prime6-records",
+  "version": "1.0.0",
+  "description": "Prime6 Records — Toronto. Global. Prime.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "deploy": "wrangler pages deploy dist --project-name=prime6-records"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.2.1",
+    "@astrojs/preact": "^4.0.4",
+    "@astrojs/rss": "^4.0.10",
+    "@astrojs/sitemap": "^3.2.1",
+    "@fontsource-variable/inter": "^5.1.1",
+    "@fontsource/fraunces": "^5.1.1",
+    "@fontsource/jetbrains-mono": "^5.1.1",
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^5.1.5",
+    "gsap": "^3.12.5",
+    "howler": "^2.2.4",
+    "motion": "^11.15.0",
+    "preact": "^10.25.3",
+    "resend": "^4.0.1",
+    "satori": "^0.12.1",
+    "sharp": "^0.33.5",
+    "tailwindcss": "^4.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/howler": "^2.2.12",
+    "typescript": "^5.7.2",
+    "wrangler": "^3.99.0"
+  }
+}
