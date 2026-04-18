@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../../lib/utils';
+
+const posts = (await getCollection('journal')).sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+const categories = Array.from(new Set(posts.map((p) => p.data.category)));
+const [lead, ...rest] = posts;
+---
+
+<Base title="Journal" description="Editorial from Prime6 Records: artist interviews, behind-the-scenes, Toronto scene, label news.">
+  <section class="pt-40 pb-10 container-wide border-b border-[var(--color-border)]">
+    <p class="meta mb-6">Journal · {posts.length} Posts</p>
+    <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 10vw, 9rem);">Journal.</h1>
+    <p class="mt-6 body-lg max-w-xl text-[var(--color-fg)]/75">
+      Interviews, sessions, open letters, and the occasional dispatch from the desk of Peter E.
+    </p>
+  </section>
+
+  <!-- Filter pills -->
+  <div class="border-b border-[var(--color-border)] sticky top-[72px] bg-[rgba(10,10,10,0.85)] backdrop-blur-md z-20">
+    <div class="container-wide py-4 flex flex-wrap gap-3 overflow-x-auto">
+      <button data-filter="all" class="meta px-3 py-1.5 border border-[var(--color-fg)]">All</button>
+      {categories.map((c) => (
+        <button data-filter={c} class="meta px-3 py-1.5 border border-[var(--color-border)] hover:border-[var(--color-fg)] transition-colors">{c}</button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Lead article -->
+  {lead && (
+    <section class="container-wide py-16 border-b border-[var(--color-border)]" data-category={lead.data.category}>
+      <a href={`/journal/${lead.slug}`} class="grid md:grid-cols-2 gap-10 group items-center">
+        <div class="aspect-[4/3] overflow-hidden border border-[var(--color-border)]">
+          {lead.data.heroImage ? (
+            <img src={lead.data.heroImage} alt="" loading="eager" class="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-700" />
+          ) : (
+            <div class="h-full w-full bg-[var(--color-accent)]/30 grid place-items-center">
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#D4B87A" stroke-width="0.5"><path d="M12 2 21.5 7.25v9.5L12 22 2.5 16.75v-9.5Z"/></svg>
+            </div>
+          )}
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-5">
+            <span class="meta text-[var(--color-accent-2)]">{lead.data.category}</span>
+            <span class="meta-sm text-[var(--color-text-muted)]">{formatDate(lead.data.publishedAt)}</span>
+          </div>
+          <h2 class="font-display text-balance group-hover:text-[var(--color-accent-2)] transition-colors" style="font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -0.03em; line-height: 0.98;">
+            {lead.data.title}
+          </h2>
+          <p class="mt-6 body-lg text-[var(--color-fg)]/75 text-pretty max-w-xl">{lead.data.excerpt}</p>
+          <p class="meta mt-6 inline-flex items-center gap-2">Read the story →</p>
+        </div>
+      </a>
+    </section>
+  )}
+
+  <section class="container-wide py-16">
+    <div class="grid md:grid-cols-3 gap-10 md:gap-8" data-posts>
+      {rest.map((p) => (
+        <a href={`/journal/${p.slug}`} data-category={p.data.category} class="group block">
+          <div class="aspect-[16/10] overflow-hidden border border-[var(--color-border)] mb-4">
+            {p.data.heroImage ? (
+              <img src={p.data.heroImage} alt="" loading="lazy" class="h-full w-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
+            ) : (
+              <div class="h-full w-full bg-[var(--color-accent)]/15 grid place-items-center">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#D4B87A" stroke-width="0.5"><path d="M12 2 21.5 7.25v9.5L12 22 2.5 16.75v-9.5Z"/></svg>
+              </div>
+            )}
+          </div>
+          <div class="flex items-center gap-3 mb-3">
+            <span class="meta text-[var(--color-accent-2)]">{p.data.category}</span>
+            <span class="meta-sm text-[var(--color-text-muted)]">{formatDate(p.data.publishedAt)}</span>
+          </div>
+          <h3 class="font-display text-2xl leading-[1.1] text-balance group-hover:text-[var(--color-accent-2)] transition-colors">
+            {p.data.title}
+          </h3>
+          <p class="text-sm text-[var(--color-text-muted)] mt-3 line-clamp-2">{p.data.excerpt}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.filter!;
+    buttons.forEach((x) => x.classList.toggle('border-[var(--color-fg)]', x === b));
+    buttons.forEach((x) => x.classList.toggle('border-[var(--color-border)]', x !== b));
+    document.querySelectorAll<HTMLElement>('[data-category]').forEach((el) => {
+      const match = f === 'all' || el.dataset.category === f;
+      el.style.display = match ? '' : 'none';
+    });
+  }));
+</script>

@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import CoverArt from '../../components/ui/CoverArt.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../../lib/utils';
+
+const artists = await getCollection('artists');
+const sorted = artists.sort((a, b) => b.data.signedDate.getTime() - a.data.signedDate.getTime());
+const allGenres = Array.from(new Set(artists.flatMap((a) => a.data.genre))).sort();
+
+const jsonLd = artists.map((a) => ({
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  name: a.data.name,
+  url: `https://prime6records.com/artists/${a.slug}`,
+  genre: a.data.genre,
+  memberOf: { '@type': 'MusicGroup', name: 'Prime6 Records' },
+}));
+---
+
+<Base
+  title="Artists"
+  description="The Prime6 Records roster — six voices, three continents, one city. KAI NORTH, SAVI, Rémi Blake, 9MILE, Thandi, ONYX."
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="pt-40 pb-16 container-wide border-b border-[var(--color-border)]">
+    <p class="meta mb-6">The Roster · {artists.length} Artists</p>
+    <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 10vw, 9rem);">
+      Artists.
+    </h1>
+    <p class="mt-6 body-lg max-w-xl text-[var(--color-fg)]/75 text-pretty">
+      Signed small. On purpose. Every artist below goes through every desk: A&amp;R, production, mix, mastering, marketing, touring.
+    </p>
+  </section>
+
+  <!-- Filter strip -->
+  <div class="border-b border-[var(--color-border)] sticky top-[72px] bg-[rgba(10,10,10,0.85)] backdrop-blur-md z-20">
+    <div class="container-wide py-4 flex flex-wrap items-center gap-3 overflow-x-auto">
+      <span class="meta mr-2 text-[var(--color-text-muted)]">Filter:</span>
+      <button data-filter="all" class="meta px-3 py-1.5 border border-[var(--color-fg)] text-[var(--color-fg)] transition-all" aria-pressed="true">All</button>
+      {allGenres.map((g) => (
+        <button data-filter={g} class="meta px-3 py-1.5 border border-[var(--color-border)] hover:border-[var(--color-fg)] transition-colors">{g}</button>
+      ))}
+      <span class="ml-auto meta-sm text-[var(--color-text-muted)]" data-count>{artists.length} of {artists.length}</span>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <section class="container-wide py-16">
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]" data-artist-grid>
+      {
+        sorted.map((a) => (
+          <a
+            href={`/artists/${a.slug}`}
+            data-genres={a.data.genre.join('|')}
+            class="group relative bg-[var(--color-bg)] aspect-[4/5] overflow-hidden block transition-transform"
+          >
+            <CoverArt
+              title={a.data.name}
+              artist={a.data.name}
+              seed={`artist-${a.slug}`}
+              src={a.data.portrait}
+              aspect="wide"
+              class="h-full w-full [&>img]:grayscale group-hover:[&>img]:grayscale-0 [&>img]:transition-all [&>img]:duration-700 [&>svg]:h-full"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+            <div class="absolute top-4 left-4 right-4 flex items-start justify-between">
+              <p class="meta-sm">Signed · {formatDate(a.data.signedDate, { year: 'numeric', month: 'short' })}</p>
+              {a.data.featured && <span class="meta-sm text-[var(--color-accent-2)]">★</span>}
+            </div>
+            <div class="absolute bottom-5 left-5 right-5">
+              <p class="font-display text-2xl md:text-3xl leading-none tracking-[-0.02em]">{a.data.name}</p>
+              <p class="meta-sm mt-2 opacity-80">{a.data.genre.join(' · ')}</p>
+              {a.data.hometown && <p class="meta-sm mt-1 opacity-60">{a.data.hometown}</p>}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const grid = document.querySelector<HTMLElement>('[data-artist-grid]')!;
+  const countEl = document.querySelector<HTMLElement>('[data-count]')!;
+  const total = grid.children.length;
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.filter!;
+    buttons.forEach((x) => {
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      x.classList.toggle('border-[var(--color-fg)]', x === b);
+      x.classList.toggle('text-[var(--color-fg)]', x === b);
+      x.classList.toggle('border-[var(--color-border)]', x !== b);
+    });
+    let shown = 0;
+    Array.from(grid.children).forEach((el) => {
+      const genres = (el as HTMLElement).dataset.genres?.split('|') ?? [];
+      const match = f === 'all' || genres.includes(f);
+      (el as HTMLElement).style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    countEl.textContent = `${shown} of ${total}`;
+  }));
+</script>

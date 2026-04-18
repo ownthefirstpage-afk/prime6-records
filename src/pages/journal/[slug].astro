@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import { formatDateLong } from '../../lib/utils';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const post = await getEntry('journal', slug!);
+if (!post) return Astro.redirect('/journal');
+const { Content, remarkPluginFrontmatter } = await render(post);
+
+const allPosts = (await getCollection('journal')).sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+const related = allPosts
+  .filter((p) => p.id !== post.id && (p.data.category === post.data.category || p.data.relatedArtists.some((r) => post.data.relatedArtists.some((a) => a.id === r.id))))
+  .slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  datePublished: post.data.publishedAt.toISOString(),
+  author: { '@type': 'Organization', name: post.data.author },
+  publisher: { '@type': 'Organization', name: 'Prime6 Records' },
+  image: post.data.heroImage,
+};
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.excerpt}
+  image={post.data.heroImage}
+  type="article"
+  publishedTime={post.data.publishedAt}
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="relative pt-28 pb-16">
+    {post.data.heroImage && (
+      <div class="absolute inset-0 opacity-30">
+        <img src={post.data.heroImage} alt="" loading="eager" class="h-full w-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black"></div>
+      </div>
+    )}
+    <div class="relative container-wide">
+      <nav class="mb-8" aria-label="Breadcrumb">
+        <a href="/journal" class="meta-sm link-underline text-[var(--color-text-muted)]">← All Posts</a>
+      </nav>
+      <div class="flex items-center gap-3 flex-wrap mb-6">
+        <span class="meta text-[var(--color-accent-2)]">{post.data.category}</span>
+        <span class="meta-sm text-[var(--color-text-muted)]">{formatDateLong(post.data.publishedAt)}</span>
+        <span class="meta-sm text-[var(--color-text-muted)]">· {post.data.author}</span>
+      </div>
+      <h1 class="font-display text-balance max-w-4xl" style="font-size: clamp(2.5rem, 7vw, 6rem); letter-spacing: -0.035em; line-height: 0.98;">
+        {post.data.title}
+      </h1>
+      <p class="mt-6 body-lg text-[var(--color-fg)]/75 text-pretty max-w-2xl">{post.data.excerpt}</p>
+    </div>
+  </section>
+
+  {post.data.heroImage && (
+    <section class="container-wide pb-16">
+      <img src={post.data.heroImage} alt={post.data.title} loading="eager" class="w-full aspect-[16/9] object-cover border border-[var(--color-border)]" />
+    </section>
+  )}
+
+  <!-- Body -->
+  <article class="container-text pb-24">
+    <div class="prose prose-invert prose-lg max-w-none prose-headings:font-display prose-headings:tracking-[-0.02em] prose-headings:text-balance prose-h1:hidden prose-h2:editorial-h3 prose-p:text-[var(--color-fg)]/85 prose-p:text-pretty prose-a:text-[var(--color-accent-2)] prose-a:no-underline hover:prose-a:underline prose-strong:text-[var(--color-fg)] prose-blockquote:border-l-[var(--color-accent-2)] prose-blockquote:font-display prose-blockquote:italic prose-blockquote:text-2xl prose-blockquote:not-italic">
+      <Content />
+    </div>
+    <hr class="rule my-14" />
+    <p class="meta text-[var(--color-text-muted)]">— Prime6 Records · {formatDateLong(post.data.publishedAt)}</p>
+  </article>
+
+  <!-- Related -->
+  {related.length > 0 && (
+    <section class="border-t border-[var(--color-border)] py-20">
+      <div class="container-wide">
+        <p class="meta mb-3">Keep reading</p>
+        <h2 class="editorial-h2 mb-10">Related.</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          {related.map((p) => (
+            <a href={`/journal/${p.slug}`} class="group block">
+              <div class="aspect-[16/10] overflow-hidden border border-[var(--color-border)] mb-3">
+                {p.data.heroImage ? (
+                  <img src={p.data.heroImage} alt="" loading="lazy" class="h-full w-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
+                ) : <div class="bg-[var(--color-muted)] h-full" />}
+              </div>
+              <p class="meta mb-2 text-[var(--color-accent-2)]">{p.data.category}</p>
+              <p class="font-display text-xl leading-tight group-hover:text-[var(--color-accent-2)] transition-colors">{p.data.title}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

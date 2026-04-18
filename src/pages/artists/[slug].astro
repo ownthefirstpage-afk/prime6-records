@@ -1,0 +1,255 @@
+---
+import Base from '../../layouts/Base.astro';
+import CoverArt from '../../components/ui/CoverArt.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import { formatDate, formatMonthDay } from '../../lib/utils';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const artist = await getEntry('artists', slug!);
+if (!artist) return Astro.redirect('/artists');
+const { Content } = await render(artist);
+
+// Releases by this artist
+const releases = (await getCollection('releases'))
+  .filter((r) => r.data.artist.id === artist.id)
+  .sort((a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime());
+
+// Upcoming events for this artist
+const now = Date.now();
+const events = (await getCollection('events'))
+  .filter((e) => e.data.artist.id === artist.id && e.data.date.getTime() > now)
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+
+// Related artists: share at least one genre
+const allArtists = await getCollection('artists');
+const related = allArtists
+  .filter((a) => a.id !== artist.id && a.data.genre.some((g) => artist.data.genre.includes(g)))
+  .slice(0, 3);
+
+const socials = [
+  { label: 'Instagram', url: artist.data.instagram },
+  { label: 'TikTok', url: artist.data.tiktok },
+  { label: 'Twitter', url: artist.data.twitter },
+  { label: 'YouTube', url: artist.data.youtubeChannel },
+  { label: 'Apple Music', url: artist.data.appleMusicUrl },
+  { label: 'SoundCloud', url: artist.data.soundcloudUrl },
+].filter((s) => !!s.url);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  name: artist.data.name,
+  url: `https://prime6records.com/artists/${artist.slug}`,
+  genre: artist.data.genre,
+  memberOf: { '@type': 'MusicGroup', name: 'Prime6 Records' },
+  sameAs: socials.map((s) => s.url),
+};
+---
+
+<Base
+  title={artist.data.name}
+  description={`${artist.data.name} — Prime6 Records artist. ${artist.data.genre.join(', ')}.${artist.data.hometown ? ' From ' + artist.data.hometown + '.' : ''}`}
+  type="profile"
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="relative min-h-[90dvh] overflow-hidden">
+    <div class="absolute inset-0">
+      <CoverArt
+        title={artist.data.name}
+        artist={artist.data.name}
+        seed={`artist-hero-${artist.slug}`}
+        src={artist.data.heroImage ?? artist.data.portrait}
+        aspect="wide"
+        class="h-full w-full absolute inset-0 [&>img]:object-cover [&>svg]:h-full"
+        loading="eager"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent"></div>
+    </div>
+
+    <div class="relative container-wide min-h-[90dvh] flex flex-col justify-end pb-14 pt-32">
+      <nav class="mb-6" aria-label="Breadcrumb">
+        <a href="/artists" class="meta-sm link-underline text-[var(--color-text-muted)]">← All Artists</a>
+      </nav>
+
+      <div class="flex items-baseline gap-6 flex-wrap mb-4">
+        <p class="meta text-[var(--color-accent-2)]">PR6-{String(allArtists.findIndex((a) => a.id === artist.id) + 1).padStart(3, '0')}</p>
+        <p class="meta">Signed {formatDate(artist.data.signedDate, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+        {artist.data.hometown && <p class="meta">From {artist.data.hometown}</p>}
+      </div>
+
+      <h1 class="hero-display text-balance" style="font-size: clamp(3.5rem, 13vw, 11rem);">
+        {artist.data.name}
+      </h1>
+
+      <div class="mt-8 flex items-center gap-3 flex-wrap">
+        {artist.data.genre.map((g) => (
+          <span class="meta px-3 py-1.5 border border-[var(--color-border)]">{g}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Meta bar -->
+  <aside class="border-b border-[var(--color-border)] bg-[var(--color-muted)]/30">
+    <div class="container-wide grid grid-cols-2 md:grid-cols-4 gap-6 py-6">
+      <div>
+        <p class="meta-sm mb-1 text-[var(--color-text-muted)]">Genre</p>
+        <p class="text-sm">{artist.data.genre.join(' · ')}</p>
+      </div>
+      <div>
+        <p class="meta-sm mb-1 text-[var(--color-text-muted)]">Hometown</p>
+        <p class="text-sm">{artist.data.hometown ?? '—'}</p>
+      </div>
+      <div>
+        <p class="meta-sm mb-1 text-[var(--color-text-muted)]">Signed</p>
+        <p class="text-sm">{formatDate(artist.data.signedDate, { year: 'numeric', month: 'long' })}</p>
+      </div>
+      <div>
+        <p class="meta-sm mb-1 text-[var(--color-text-muted)]">Connect</p>
+        <div class="flex gap-3 flex-wrap">
+          {socials.slice(0, 4).map((s) => (
+            <a href={s.url} target="_blank" rel="noopener" class="meta-sm link-underline">{s.label}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bio + Spotify embed -->
+  <section class="container-wide py-20 md:py-28 grid md:grid-cols-[1.2fr_1fr] gap-14">
+    <article class="prose prose-invert prose-lg max-w-none prose-headings:font-display prose-headings:tracking-tight prose-p:text-[var(--color-fg)]/85 prose-p:text-pretty prose-p:leading-relaxed prose-a:text-[var(--color-accent-2)] prose-a:no-underline">
+      <p class="meta mb-6 !text-[var(--color-text-muted)]">Bio</p>
+      <Content />
+    </article>
+    <aside class="space-y-8">
+      {artist.data.spotifyArtistId && (
+        <div>
+          <p class="meta mb-3">Listen on Spotify</p>
+          <iframe
+            src={`https://open.spotify.com/embed/artist/${artist.data.spotifyArtistId}?theme=0`}
+            width="100%"
+            height="352"
+            frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            class="border border-[var(--color-border)]"
+          ></iframe>
+        </div>
+      )}
+
+      {artist.data.pressQuotes.length > 0 && (
+        <div class="border-l-2 border-[var(--color-accent-2)] pl-6 py-2">
+          <p class="meta mb-4">Press</p>
+          <div class="space-y-5">
+            {artist.data.pressQuotes.map((q) => (
+              <blockquote>
+                <p class="font-display text-2xl italic leading-snug tracking-[-0.01em] text-pretty">
+                  "{q.quote}"
+                </p>
+                <cite class="meta-sm not-italic mt-3 block">— {q.source}</cite>
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <a href="/contact" class="btn-base btn-gold w-full justify-center">Download EPK</a>
+    </aside>
+  </section>
+
+  <!-- Discography -->
+  {releases.length > 0 && (
+    <section class="border-y border-[var(--color-border)] py-20 md:py-28">
+      <div class="container-wide">
+        <div class="flex items-end justify-between flex-wrap mb-10">
+          <div>
+            <p class="meta mb-3">Discography · {releases.length}</p>
+            <h2 class="editorial-h2">Releases.</h2>
+          </div>
+          <a href="/releases" class="meta-lg link-underline">All Releases →</a>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {releases.map((r) => (
+            <a href={`/releases/${r.slug}`} class="group block">
+              <CoverArt title={r.data.title} artist={artist.data.name} seed={r.slug} src={r.data.coverArt} class="mb-4" />
+              <p class="font-display text-lg leading-tight group-hover:text-[var(--color-accent-2)] transition-colors">{r.data.title}</p>
+              <p class="meta-sm mt-1 text-[var(--color-text-muted)]">{r.data.type} · {r.data.releaseDate.getFullYear()}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Music videos -->
+  {artist.data.musicVideos.length > 0 && (
+    <section class="container-wide py-20 md:py-28">
+      <p class="meta mb-3">Video</p>
+      <h2 class="editorial-h2 mb-10">Music Videos.</h2>
+      <div class="grid md:grid-cols-2 gap-8">
+        {artist.data.musicVideos.map((v) => (
+          <div>
+            <div class="aspect-video overflow-hidden border border-[var(--color-border)]">
+              <iframe src={`https://www.youtube.com/embed/${v.youtubeId}`} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" class="h-full w-full"></iframe>
+            </div>
+            <p class="meta mt-3">{v.title}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Upcoming shows -->
+  {events.length > 0 && (
+    <section class="border-t border-[var(--color-border)] py-20 md:py-28">
+      <div class="container-wide">
+        <p class="meta mb-3">Live · Next {events.length}</p>
+        <h2 class="editorial-h2 mb-10">Upcoming Shows.</h2>
+        <ol class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+          {events.map((e) => {
+            const { month, day } = formatMonthDay(e.data.date);
+            return (
+              <li class="flex items-center gap-6 py-5 px-2">
+                <div class="flex items-baseline gap-2 w-[90px]">
+                  <span class="font-display text-4xl tabular-nums">{day}</span>
+                  <span class="meta">{month}</span>
+                </div>
+                <div class="flex-1">
+                  <p class="font-display text-xl">{e.data.venue}</p>
+                  <p class="meta-sm text-[var(--color-text-muted)] mt-1">{e.data.city}, {e.data.country}</p>
+                </div>
+                {e.data.soldOut ? (
+                  <span class="btn-base btn-gold">Sold Out</span>
+                ) : (
+                  <a href={e.data.ticketUrl ?? '#'} target="_blank" rel="noopener" class="btn-base btn-ghost">Tickets</a>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- Related artists -->
+  {related.length > 0 && (
+    <section class="border-t border-[var(--color-border)] py-20 md:py-28">
+      <div class="container-wide">
+        <p class="meta mb-3">More From The Label</p>
+        <h2 class="editorial-h2 mb-10">Related artists.</h2>
+        <div class="grid md:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+          {related.map((r) => (
+            <a href={`/artists/${r.slug}`} class="bg-[var(--color-bg)] hover:bg-[var(--color-muted)] p-6 transition-colors group">
+              <p class="font-display text-3xl leading-none tracking-[-0.02em] group-hover:text-[var(--color-accent-2)] transition-colors">{r.data.name}</p>
+              <p class="meta-sm mt-3 text-[var(--color-text-muted)]">{r.data.genre.join(' · ')}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

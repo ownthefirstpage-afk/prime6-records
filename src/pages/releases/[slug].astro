@@ -1,0 +1,193 @@
+---
+import Base from '../../layouts/Base.astro';
+import CoverArt from '../../components/ui/CoverArt.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatDateLong } from '../../lib/utils';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const release = await getEntry('releases', slug!);
+if (!release) return Astro.redirect('/releases');
+const artist = await getEntry(release.data.artist);
+
+const totalSeconds = release.data.tracklist.reduce((acc, t) => {
+  if (!t.duration) return acc;
+  const [m, s] = t.duration.split(':').map(Number);
+  return acc + (m || 0) * 60 + (s || 0);
+}, 0);
+const runtime = `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;
+
+const streaming = Object.entries(release.data.streamingLinks ?? {}).filter(([, v]) => !!v);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': release.data.type === 'Single' ? 'MusicRecording' : 'MusicAlbum',
+  name: release.data.title,
+  byArtist: { '@type': 'MusicGroup', name: artist?.data.name },
+  datePublished: release.data.releaseDate.toISOString(),
+  numTracks: release.data.tracklist.length,
+  albumProductionType: 'StudioAlbum',
+  recordLabel: { '@type': 'Organization', name: 'Prime6 Records' },
+};
+---
+
+<Base
+  title={`${release.data.title} — ${artist?.data.name ?? ''}`}
+  description={`${release.data.title} by ${artist?.data.name}. ${release.data.type} on Prime6 Records, ${release.data.releaseDate.getFullYear()}.`}
+  type={release.data.type === 'Single' ? 'music.song' : 'music.album'}
+  jsonLd={jsonLd}
+>
+  <!-- Hero: cover + blurred bg -->
+  <section class="relative pt-28 pb-20 overflow-hidden">
+    <!-- Blurred background -->
+    <div class="absolute inset-0 scale-110">
+      <CoverArt title={release.data.title} artist={artist?.data.name} seed={release.slug} src={release.data.coverArt} class="h-full w-full absolute inset-0 blur-3xl opacity-50 [&>img]:h-full [&>svg]:h-full" loading="eager" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/80 to-black"></div>
+    </div>
+
+    <div class="relative container-wide grid md:grid-cols-[1fr_1.2fr] gap-10 md:gap-16 items-center">
+      <div class="max-w-md mx-auto md:mx-0 w-full">
+        <CoverArt title={release.data.title} artist={artist?.data.name} seed={release.slug} src={release.data.coverArt} class="shadow-2xl shadow-black/80" loading="eager" fetchpriority="high" />
+      </div>
+
+      <div>
+        <nav class="mb-6" aria-label="Breadcrumb">
+          <a href="/releases" class="meta-sm link-underline text-[var(--color-text-muted)]">← All Releases</a>
+        </nav>
+        <div class="flex items-center gap-3 flex-wrap mb-5">
+          <span class="meta text-[var(--color-accent-2)]">{release.data.type}</span>
+          {release.data.catalogNumber && <span class="meta text-[var(--color-text-muted)]">{release.data.catalogNumber}</span>}
+          <span class="meta">{formatDateLong(release.data.releaseDate)}</span>
+        </div>
+        <h1 class="hero-display text-balance" style="font-size: clamp(2.5rem, 8vw, 6rem);">
+          {release.data.title}
+        </h1>
+        <a href={`/artists/${artist?.slug}`} class="inline-block mt-4 font-display text-2xl md:text-3xl text-[var(--color-text-muted)] hover:text-[var(--color-accent-2)] transition-colors link-underline">
+          {artist?.data.name}
+        </a>
+
+        <div class="mt-6 flex items-center gap-4 flex-wrap meta-sm text-[var(--color-text-muted)]">
+          <span>{release.data.tracklist.length} tracks</span>
+          {totalSeconds > 0 && <span>· {runtime} runtime</span>}
+          {release.data.syncMetadata?.availableForSync && <span>· Cleared for sync</span>}
+        </div>
+
+        <!-- Streaming grid -->
+        {streaming.length > 0 && (
+          <div class="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+            {streaming.map(([k, url]) => (
+              <a href={url as string} target="_blank" rel="noopener" class="bg-[var(--color-bg)]/70 backdrop-blur hover:bg-[var(--color-muted)] px-4 py-3.5 flex items-center justify-between transition-colors group">
+                <span class="meta capitalize">{k.replace(/([A-Z])/g, ' $1').trim()}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="opacity-50 group-hover:opacity-100 transition-opacity"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Tracklist -->
+  <section class="container-wide py-16 md:py-24 border-t border-[var(--color-border)]">
+    <div class="grid md:grid-cols-[1fr_2fr] gap-10 md:gap-16">
+      <div>
+        <p class="meta mb-3">Tracklist</p>
+        <h2 class="editorial-h3">{release.data.tracklist.length} tracks.</h2>
+      </div>
+      <ol class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+        {release.data.tracklist.map((t) => (
+          <li class="py-5 group">
+            <div class="flex items-center gap-5">
+              <span class="meta w-8 tabular-nums">{String(t.number).padStart(2, '0')}</span>
+              <div class="flex-1 min-w-0">
+                <p class="font-display text-xl md:text-2xl leading-tight">
+                  {t.title}
+                  {t.features && <span class="text-[var(--color-text-muted)] text-lg"> · feat. {t.features}</span>}
+                </p>
+              </div>
+              {t.previewUrl && (
+                <button
+                  type="button"
+                  data-play={t.previewUrl}
+                  data-title={t.title}
+                  data-artist={artist?.data.name ?? ''}
+                  data-cover={release.data.coverArt ?? ''}
+                  class="size-10 grid place-items-center border border-[var(--color-border)] hover:border-[var(--color-accent-2)] hover:text-[var(--color-accent-2)] transition-colors"
+                  aria-label={`Preview ${t.title}`}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
+                </button>
+              )}
+              <span class="meta tabular-nums text-[var(--color-text-muted)] w-12 text-right">{t.duration ?? ''}</span>
+              {t.lyrics && (
+                <button type="button" class="meta-sm link-underline" data-lyrics-toggle={t.number} aria-expanded="false">Lyrics</button>
+              )}
+            </div>
+            {t.lyrics && (
+              <div class="hidden pl-13 pr-4 mt-4 prose prose-invert prose-sm prose-p:text-[var(--color-fg)]/75 prose-p:text-pretty max-w-prose" data-lyrics-body={t.number}>
+                <p style="white-space:pre-line;">{t.lyrics}</p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Credits -->
+  {release.data.credits.length > 0 && (
+    <section class="border-t border-[var(--color-border)] py-16 md:py-24">
+      <div class="container-wide grid md:grid-cols-[1fr_2fr] gap-10">
+        <div>
+          <p class="meta mb-3">Credits</p>
+          <h2 class="editorial-h3">Everyone in the room.</h2>
+        </div>
+        <dl class="grid sm:grid-cols-2 gap-x-8 gap-y-4">
+          {release.data.credits.map((c) => (
+            <div class="flex items-baseline justify-between border-b border-[var(--color-border)] pb-2">
+              <dt class="meta">{c.role}</dt>
+              <dd class="font-display text-lg">{c.name}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <!-- Share -->
+  <section class="border-t border-[var(--color-border)] py-16 container-wide flex items-center justify-between flex-wrap gap-4">
+    <div>
+      <p class="meta mb-2">Share</p>
+      <p class="font-display text-2xl">Spread the record.</p>
+    </div>
+    <div class="flex gap-3">
+      <button type="button" data-copy-link class="btn-base btn-ghost">Copy Link</button>
+      <a
+        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${release.data.title} by ${artist?.data.name} — out on Prime6 Records`)}&url=${encodeURIComponent(`https://prime6records.com/releases/${release.slug}`)}`}
+        target="_blank" rel="noopener"
+        class="btn-base btn-ghost"
+      >
+        Share on X
+      </a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-lyrics-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-lyrics-toggle')!;
+      const body = document.querySelector<HTMLElement>(`[data-lyrics-body="${id}"]`)!;
+      body.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', body.classList.contains('hidden') ? 'false' : 'true');
+    });
+  });
+  document.querySelector<HTMLButtonElement>('[data-copy-link]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    await navigator.clipboard.writeText(window.location.href);
+    const original = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => (btn.textContent = original), 1800);
+  });
+</script>

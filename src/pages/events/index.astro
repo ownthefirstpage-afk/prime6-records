@@ -1,0 +1,185 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatMonthDay } from '../../lib/utils';
+
+const events = await getCollection('events');
+const enriched = await Promise.all(
+  events.map(async (e) => ({
+    ...e,
+    artistName: (await getEntry(e.data.artist))?.data.name ?? '',
+    artistSlug: e.data.artist.id,
+  })),
+);
+const sorted = enriched.sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const now = Date.now();
+const upcoming = sorted.filter((e) => e.data.date.getTime() >= now);
+const past = sorted.filter((e) => e.data.date.getTime() < now).reverse();
+const cities = Array.from(new Set(enriched.map((e) => e.data.city))).sort();
+const artists = Array.from(new Set(enriched.map((e) => e.artistName))).sort();
+
+const jsonLd = upcoming.map((e) => ({
+  '@context': 'https://schema.org',
+  '@type': 'MusicEvent',
+  name: `${e.artistName} at ${e.data.venue}`,
+  startDate: e.data.date.toISOString(),
+  location: {
+    '@type': 'Place',
+    name: e.data.venue,
+    address: { '@type': 'PostalAddress', addressLocality: e.data.city, addressCountry: e.data.country },
+  },
+  performer: { '@type': 'MusicGroup', name: e.artistName },
+  organizer: { '@type': 'Organization', name: 'Prime6 Records' },
+  offers: e.data.ticketUrl ? { '@type': 'Offer', url: e.data.ticketUrl, availability: e.data.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } : undefined,
+}));
+---
+
+<Base title="Events" description="Every Prime6 Records live date. Sold-out shows. Tour announcements. ICS calendar invites." jsonLd={jsonLd}>
+  <section class="pt-40 pb-16 container-wide border-b border-[var(--color-border)]">
+    <p class="meta mb-6">Live · {upcoming.length} Upcoming</p>
+    <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 10vw, 9rem);">Events.</h1>
+    <p class="mt-6 body-lg max-w-xl text-[var(--color-fg)]/75">
+      Headline shows, festival dates, and intimate rooms. Filter by city or artist. Every event has a calendar invite.
+    </p>
+  </section>
+
+  <div class="border-b border-[var(--color-border)] sticky top-[72px] bg-[rgba(10,10,10,0.85)] backdrop-blur-md z-20">
+    <div class="container-wide py-4 flex flex-wrap items-center gap-3">
+      <span class="meta text-[var(--color-text-muted)]">Filter:</span>
+      <select data-filter="city" class="bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-1.5 meta">
+        <option value="">All Cities</option>
+        {cities.map((c) => <option>{c}</option>)}
+      </select>
+      <select data-filter="artist" class="bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-1.5 meta">
+        <option value="">All Artists</option>
+        {artists.map((a) => <option>{a}</option>)}
+      </select>
+      <label class="meta flex items-center gap-2 ml-2">
+        <input type="checkbox" data-filter="upcoming-only" checked class="accent-[var(--color-accent-2)]" />
+        Upcoming only
+      </label>
+      <a href="#map" class="ml-auto meta link-underline">View Map ↓</a>
+    </div>
+  </div>
+
+  <section class="container-wide py-14">
+    <ol class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]" data-events-list>
+      {
+        [...upcoming, ...past].map((e) => {
+          const { month, day, year, weekday } = formatMonthDay(e.data.date);
+          const isPast = e.data.date.getTime() < now;
+          return (
+            <li
+              class="grid grid-cols-[auto_1fr_auto] md:grid-cols-[160px_1fr_1fr_auto_auto] items-center gap-5 py-7 px-2 md:px-4 hover:bg-[var(--color-muted)]/40 transition-colors"
+              data-city={e.data.city}
+              data-artist={e.artistName}
+              data-past={isPast ? 'true' : 'false'}
+            >
+              <div class="flex items-baseline gap-3">
+                <span class="font-display text-4xl md:text-5xl tabular-nums leading-none">{day}</span>
+                <div>
+                  <span class="meta block">{month}</span>
+                  <span class="meta-sm text-[var(--color-text-muted)]">{year} · {weekday}</span>
+                </div>
+              </div>
+              <div>
+                <a href={`/artists/${e.artistSlug}`} class="font-display text-2xl md:text-3xl tracking-[-0.02em] link-underline">{e.artistName}</a>
+                <p class="meta-sm mt-1.5 text-[var(--color-text-muted)]">{e.data.venue}</p>
+              </div>
+              <p class="hidden md:block meta">{e.data.city}, {e.data.country}</p>
+              <a
+                href={`/events/ics/${e.id.replace(/\.md$/, '')}.ics`}
+                class="meta-sm link-underline"
+                title="Add to calendar"
+              >.ICS</a>
+              <div>
+                {isPast ? (
+                  <span class="meta text-[var(--color-text-muted)]">Past</span>
+                ) : e.data.soldOut ? (
+                  <span class="btn-base btn-gold pointer-events-none">Sold Out</span>
+                ) : (
+                  <a href={e.data.ticketUrl ?? '#'} target="_blank" rel="noopener" class="btn-base btn-ghost">Tickets</a>
+                )}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </section>
+
+  <!-- Map stub -->
+  <section id="map" class="container-wide pb-24">
+    <div class="flex items-end justify-between flex-wrap gap-4 mb-6">
+      <div>
+        <p class="meta mb-3">Geography</p>
+        <h2 class="editorial-h2">Map.</h2>
+      </div>
+      <p class="meta-sm text-[var(--color-text-muted)] max-w-sm">
+        Interactive map loads on demand. Tap below.
+      </p>
+    </div>
+    <div id="map-target" class="aspect-[16/9] border border-[var(--color-border)] bg-[var(--color-muted)] relative grid place-items-center overflow-hidden">
+      <button id="map-load" class="btn-base btn-ghost">Load Map</button>
+      <svg viewBox="0 0 800 400" class="absolute inset-0 w-full h-full opacity-20 pointer-events-none">
+        <defs>
+          <pattern id="map-hex" width="50" height="43" patternUnits="userSpaceOnUse">
+            <path d="M25 3 46 15v23L25 50 4 38V15Z" fill="none" stroke="#D4B87A" stroke-width="0.4"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#map-hex)" />
+      </svg>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const listItems = document.querySelectorAll<HTMLElement>('[data-city]');
+  const citySel = document.querySelector<HTMLSelectElement>('[data-filter="city"]')!;
+  const artSel = document.querySelector<HTMLSelectElement>('[data-filter="artist"]')!;
+  const upc = document.querySelector<HTMLInputElement>('[data-filter="upcoming-only"]')!;
+  const apply = () => {
+    listItems.forEach((el) => {
+      const c = citySel.value, a = artSel.value, pastOnly = upc.checked;
+      const match = (!c || el.dataset.city === c) && (!a || el.dataset.artist === a) && (!pastOnly || el.dataset.past === 'false');
+      el.style.display = match ? '' : 'none';
+    });
+  };
+  citySel.addEventListener('change', apply);
+  artSel.addEventListener('change', apply);
+  upc.addEventListener('change', apply);
+  apply();
+
+  // Lazy-load Leaflet
+  document.getElementById('map-load')?.addEventListener('click', async () => {
+    const target = document.getElementById('map-target')!;
+    target.innerHTML = '<div id="leaflet-map" class="h-full w-full"></div>';
+    const [L] = await Promise.all([
+      import('https://esm.sh/leaflet@1.9.4'),
+      new Promise<void>((resolve) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://esm.sh/leaflet@1.9.4/dist/leaflet.css';
+        link.onload = () => resolve();
+        document.head.appendChild(link);
+      }),
+    ]);
+    const map = (L as any).map('leaflet-map').setView([43.65, -79.38], 10);
+    (L as any).tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap © Carto',
+      maxZoom: 18,
+    }).addTo(map);
+    const pts = [
+      [43.6769, -79.3485, "KAI NORTH"],
+      [43.6597, -79.3132, "SAVI"],
+      [43.6409, -79.3542, "Thandi"],
+      [43.6644, -79.3746, "Rémi Blake"],
+      [43.6459, -79.4180, "9MILE"],
+    ];
+    pts.forEach(([lat, lng, n]) => {
+      (L as any).marker([lat, lng], {
+        icon: (L as any).divIcon({ className: '', html: '<div style="width:14px;height:14px;background:#1B3A6B;border:2px solid #D4B87A;transform:rotate(45deg);"></div>' }),
+      }).addTo(map).bindPopup(n as string);
+    });
+  });
+</script>

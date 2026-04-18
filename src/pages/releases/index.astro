@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import CoverArt from '../../components/ui/CoverArt.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { formatDate } from '../../lib/utils';
+
+const releases = await getCollection('releases');
+const enriched = await Promise.all(
+  releases.map(async (r) => ({
+    ...r,
+    artistName: (await getEntry(r.data.artist))?.data.name ?? '',
+    artistSlug: r.data.artist.id,
+  })),
+);
+const sorted = enriched.sort((a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime());
+const years = Array.from(new Set(sorted.map((r) => r.data.releaseDate.getFullYear()))).sort((a, b) => b - a);
+const types = ['Album', 'EP', 'Single', 'Mixtape'];
+const artistList = Array.from(new Set(enriched.map((r) => r.artistName))).sort();
+---
+
+<Base title="Releases" description="Every Prime6 Records release. Chronological. Cleared for sync. Available everywhere.">
+  <section class="pt-40 pb-16 container-wide border-b border-[var(--color-border)]">
+    <p class="meta mb-6">Catalogue · {releases.length} Releases</p>
+    <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 10vw, 9rem);">Releases.</h1>
+    <p class="mt-6 body-lg max-w-xl text-[var(--color-fg)]/75">
+      The complete Prime6 catalogue. Everything below is available on all major streaming platforms and cleared for sync licensing.
+    </p>
+  </section>
+
+  <!-- Filters -->
+  <div class="border-b border-[var(--color-border)] sticky top-[72px] bg-[rgba(10,10,10,0.85)] backdrop-blur-md z-20">
+    <div class="container-wide py-4 flex flex-wrap items-center gap-3">
+      <span class="meta text-[var(--color-text-muted)]">Filter:</span>
+      <select data-filter="year" class="bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-1.5 meta focus:border-[var(--color-fg)]">
+        <option value="">All Years</option>
+        {years.map((y) => <option value={y}>{y}</option>)}
+      </select>
+      <select data-filter="type" class="bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-1.5 meta focus:border-[var(--color-fg)]">
+        <option value="">All Types</option>
+        {types.map((t) => <option value={t}>{t}</option>)}
+      </select>
+      <select data-filter="artist" class="bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-1.5 meta focus:border-[var(--color-fg)]">
+        <option value="">All Artists</option>
+        {artistList.map((a) => <option value={a}>{a}</option>)}
+      </select>
+      <span class="ml-auto meta-sm text-[var(--color-text-muted)]" data-count>{sorted.length} of {sorted.length}</span>
+    </div>
+  </div>
+
+  <section class="container-wide py-16">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-10" data-release-grid>
+      {sorted.map((r) => (
+        <a
+          href={`/releases/${r.slug}`}
+          data-year={r.data.releaseDate.getFullYear()}
+          data-type={r.data.type}
+          data-artist={r.artistName}
+          class="group block"
+        >
+          <div class="relative overflow-hidden mb-4">
+            <CoverArt title={r.data.title} artist={r.artistName} seed={r.slug} src={r.data.coverArt} class="transition-transform duration-700 group-hover:scale-[1.03]" />
+            <div class="absolute top-3 left-3">
+              <span class="meta-sm bg-black/70 backdrop-blur px-2 py-1">{r.data.type}</span>
+            </div>
+          </div>
+          <p class="font-display text-xl leading-tight group-hover:text-[var(--color-accent-2)] transition-colors">{r.data.title}</p>
+          <p class="meta-sm mt-1 text-[var(--color-text-muted)]">{r.artistName}</p>
+          <p class="meta-sm text-[var(--color-text-muted)]">{formatDate(r.data.releaseDate)}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const selects = document.querySelectorAll<HTMLSelectElement>('select[data-filter]');
+  const grid = document.querySelector<HTMLElement>('[data-release-grid]')!;
+  const countEl = document.querySelector<HTMLElement>('[data-count]')!;
+  const total = grid.children.length;
+  const apply = () => {
+    const y = (document.querySelector('[data-filter="year"]') as HTMLSelectElement).value;
+    const t = (document.querySelector('[data-filter="type"]') as HTMLSelectElement).value;
+    const a = (document.querySelector('[data-filter="artist"]') as HTMLSelectElement).value;
+    let shown = 0;
+    Array.from(grid.children).forEach((el) => {
+      const h = el as HTMLElement;
+      const match = (!y || h.dataset.year === y) && (!t || h.dataset.type === t) && (!a || h.dataset.artist === a);
+      h.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    countEl.textContent = `${shown} of ${total}`;
+  };
+  selects.forEach((s) => s.addEventListener('change', apply));
+</script>
