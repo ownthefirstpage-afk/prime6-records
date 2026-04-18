@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="404 — You found a B-side" description="The page you were looking for isn't here." noIndex={true}>
+  <section class="min-h-[100dvh] grid place-items-center px-6 py-32">
+    <div class="max-w-xl text-center">
+      <div class="relative inline-block mb-12">
+        <svg width="160" height="160" viewBox="0 0 48 48" fill="none" class="animate-[spin_14s_linear_infinite]">
+          <path d="M24 2 44 13.5v21L24 46 4 34.5v-21Z" stroke="#D4B87A" stroke-width="1" stroke-linejoin="round" />
+          <path d="M24 10 36 17v14L24 38 12 31V17Z" stroke="#1B3A6B" stroke-width="1" stroke-linejoin="round" />
+        </svg>
+        <p class="absolute inset-0 grid place-items-center font-display text-5xl text-[var(--color-fg)]">404</p>
+      </div>
+      <p class="meta mb-4 text-[var(--color-accent-2)]">Error · Track Not Found</p>
+      <h1 class="editorial-h2">You found a B-side.</h1>
+      <p class="mt-6 body-lg text-[var(--color-fg)]/70 max-w-sm mx-auto text-pretty">
+        The record you're looking for isn't in this pressing. Here are some places you might have meant to go.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-4 justify-center">
+        <a href="/" class="btn-base btn-primary">Home</a>
+        <a href="/artists" class="btn-base btn-ghost">Artists</a>
+        <a href="/journal" class="btn-base btn-gold">Journal</a>
+      </div>
+      <p class="meta-sm text-[var(--color-text-muted)] mt-12">
+        If you typed the URL yourself, check for typos. If you followed a link, <a href="/contact" class="link-underline text-[var(--color-accent-2)]">tell us about it</a>.
+      </p>
+    </div>
+  </section>
+</Base>

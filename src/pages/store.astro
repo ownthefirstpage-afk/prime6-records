@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import NewsletterForm from '../components/forms/NewsletterForm.astro';
+---
+
+<Base title="Store" description="Prime6 Records merch, vinyl, and limited releases. Shopify integration coming soon.">
+  <section class="pt-40 pb-16 container-wide border-b border-[var(--color-border)]">
+    <p class="meta mb-6 text-[var(--color-accent-2)]">Store · Coming Soon</p>
+    <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 10vw, 9rem);">Wear the six.</h1>
+    <p class="mt-6 body-lg max-w-xl text-[var(--color-fg)]/75 text-pretty">
+      Tour merch, label-branded essentials, and limited-edition vinyl pressings. The Prime6 store drops in Q3 2026.
+    </p>
+  </section>
+
+  <!-- Preview cards -->
+  <section class="container-wide py-20 grid md:grid-cols-2 gap-8 items-center">
+    <div class="space-y-5 max-w-lg">
+      <p class="meta text-[var(--color-accent-2)]">Be First</p>
+      <h2 class="editorial-h2">Get the drop notification.</h2>
+      <p class="text-[var(--color-fg)]/80 body-lg">
+        Our store launches with limited-run vinyl pressings of the first six releases, tour merchandise from every headliner, and label staples. First drop is limited. Subscribers get 24-hour early access.
+      </p>
+      <NewsletterForm variant="full" />
+    </div>
+
+    <div class="aspect-[4/5] relative border border-[var(--color-border)] overflow-hidden grid place-items-center bg-gradient-to-br from-[#141820] to-[#0A0A0A]">
+      <svg viewBox="0 0 200 200" class="w-2/3 opacity-40">
+        <path d="M100 10 180 55v90l-80 45-80-45V55Z" fill="none" stroke="#D4B87A" stroke-width="0.6"/>
+        <path d="M100 30 160 65v70l-60 35-60-35V65Z" fill="none" stroke="#1B3A6B" stroke-width="1"/>
+        <text x="100" y="115" text-anchor="middle" font-family="Fraunces, serif" font-size="42" fill="#D4B87A">P6</text>
+      </svg>
+      <p class="absolute bottom-6 font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--color-text-muted)]">Q3 2026 · First Drop</p>
+    </div>
+  </section>
+
+  <!-- Third-party placeholder -->
+  <section class="container-wide py-16 border-t border-[var(--color-border)]">
+    <p class="meta mb-3">In the meantime</p>
+    <h2 class="editorial-h3 mb-8">Listen. Stream. Share.</h2>
+    <div class="grid md:grid-cols-3 gap-5">
+      <a href="https://prime6records.bandcamp.com" target="_blank" rel="noopener" class="border border-[var(--color-border)] px-6 py-5 hover:border-[var(--color-fg)] transition-colors flex items-center justify-between group">
+        <span class="font-display text-xl">Bandcamp</span>
+        <span class="meta-sm text-[var(--color-accent-2)] opacity-60 group-hover:opacity-100">Soon →</span>
+      </a>
+      <a href="https://open.spotify.com/user/prime6records" target="_blank" rel="noopener" class="border border-[var(--color-border)] px-6 py-5 hover:border-[var(--color-fg)] transition-colors flex items-center justify-between group">
+        <span class="font-display text-xl">Spotify</span>
+        <span class="meta-sm text-[var(--color-accent-2)] opacity-60 group-hover:opacity-100">Follow →</span>
+      </a>
+      <a href="/playlists" class="border border-[var(--color-border)] px-6 py-5 hover:border-[var(--color-fg)] transition-colors flex items-center justify-between group">
+        <span class="font-display text-xl">Playlists</span>
+        <span class="meta-sm text-[var(--color-accent-2)] opacity-60 group-hover:opacity-100">Listen →</span>
+      </a>
+    </div>
+  </section>
+</Base>

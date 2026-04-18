@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import CoverArt from '../components/ui/CoverArt.astro';
+import { getCollection, getEntry } from 'astro:content';
+
+const releases = await getCollection('releases');
+const synced = await Promise.all(
+  releases
+    .filter((r) => r.data.syncMetadata?.availableForSync)
+    .map(async (r) => ({ ...r, artistName: (await getEntry(r.data.artist))?.data.name ?? '' })),
+);
+const moods = Array.from(new Set(synced.flatMap((r) => r.data.syncMetadata?.mood ?? []))).sort();
+const genres = Array.from(new Set(synced.flatMap((r) => r.data.type ? [] : [])));
+
+const projectTypes = ['Film', 'TV', 'Advertising', 'Games', 'Trailer', 'Other'];
+---
+
+<Base
+  title="Sync Licensing"
+  description="License the sound of Prime6. Cleared catalogue for film, TV, advertising, games, and trailer. Direct relationships with every artist. Fast turnarounds."
+>
+  <!-- Hero -->
+  <section class="relative min-h-[85vh] overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="/images/peter/peter-09.jpg" alt="" fetchpriority="high" loading="eager" class="h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent"></div>
+    </div>
+    <div class="relative container-wide min-h-[85vh] flex flex-col justify-end pb-16 pt-40">
+      <p class="meta text-[var(--color-accent-2)] mb-6">Sync · Master + Publishing</p>
+      <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 11vw, 10rem);">
+        License the<br/><span class="italic font-normal">sound.</span>
+      </h1>
+      <p class="mt-8 body-lg max-w-xl text-[var(--color-fg)]/85 text-pretty">
+        Our full catalogue is cleared for film, TV, advertising, games, and trailer placements. One-stop rights, fast turnarounds, direct relationships with every one of our artists. No broker. No lawyer tennis.
+      </p>
+      <div class="mt-10 flex gap-4">
+        <a href="#inquiry" class="btn-base btn-primary">Request A Quote</a>
+        <a href="#catalogue" class="btn-base btn-ghost">Browse Catalogue</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Value props -->
+  <section class="container-wide py-20 md:py-28 grid md:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+    {[
+      ['01', 'One-Stop Rights', 'Masters and publishing owned or controlled by Prime6 for every catalogued cut.'],
+      ['02', '48-Hour Turnaround', 'First response on every inquiry within two business days. Urgent deadlines honoured.'],
+      ['03', 'Direct Artists', 'We pick up the phone with the artist. No clearance archeology. Decisions come back fast.'],
+    ].map(([n, t, d]) => (
+      <div class="bg-[var(--color-bg)] p-8 md:p-10">
+        <p class="font-display text-6xl text-[var(--color-accent-2)] leading-none">{n}</p>
+        <p class="meta mt-8 mb-3">{t}</p>
+        <p class="text-sm text-[var(--color-text-muted)] leading-relaxed">{d}</p>
+      </div>
+    ))}
+  </section>
+
+  <!-- Catalogue -->
+  <section id="catalogue" class="border-y border-[var(--color-border)] py-20 md:py-28">
+    <div class="container-wide">
+      <div class="flex items-end justify-between flex-wrap gap-4 mb-10">
+        <div>
+          <p class="meta mb-3">Filterable · {synced.length} tracks cleared</p>
+          <h2 class="editorial-h2">Catalogue.</h2>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <select data-sync-filter="mood" class="bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-2 meta">
+            <option value="">All Moods</option>
+            {moods.map((m) => <option>{m}</option>)}
+          </select>
+          <select data-sync-filter="vocals" class="bg-[var(--color-bg)] border border-[var(--color-border)] px-3 py-2 meta">
+            <option value="">Vocals + Instrumental</option>
+            <option value="true">With Vocals</option>
+            <option value="false">Instrumental Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]" data-sync-grid>
+        {synced.map((r) => (
+          <div
+            class="bg-[var(--color-bg)] p-5 flex gap-5 items-start hover:bg-[var(--color-muted)] transition-colors"
+            data-moods={(r.data.syncMetadata?.mood ?? []).join('|')}
+            data-vocals={(r.data.syncMetadata?.hasVocals ?? true).toString()}
+          >
+            <div class="shrink-0 w-20">
+              <CoverArt title={r.data.title} artist={r.artistName} seed={r.slug} src={r.data.coverArt} />
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-display text-lg leading-tight truncate">{r.data.title}</p>
+              <p class="meta-sm text-[var(--color-text-muted)] truncate">{r.artistName}</p>
+              <div class="flex items-center gap-2 mt-3 flex-wrap">
+                {r.data.syncMetadata?.bpm && <span class="meta-sm border border-[var(--color-border)] px-2 py-0.5">{r.data.syncMetadata.bpm} BPM</span>}
+                {r.data.syncMetadata?.mood?.slice(0, 2).map((m) => <span class="meta-sm text-[var(--color-accent-2)]">{m}</span>)}
+              </div>
+              <a href={`/releases/${r.slug}`} class="meta-sm link-underline inline-flex mt-3">Preview →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Inquiry form -->
+  <section id="inquiry" class="container-wide py-20 md:py-28">
+    <div class="grid md:grid-cols-[1fr_2fr] gap-14">
+      <div class="md:sticky md:top-28">
+        <p class="meta mb-3">Inquiry</p>
+        <h2 class="editorial-h2">Tell us about the project.</h2>
+        <p class="mt-6 body-lg text-[var(--color-text-muted)] max-w-sm">
+          For specific cuts, name them in your message. For vibes, describe the scene. We read every inquiry.
+        </p>
+      </div>
+
+      <form action="/api/sync-inquiry" method="post" class="space-y-6" data-sync-form novalidate>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] opacity-0" />
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <label><span class="meta-sm block mb-2">Company <span class="text-[var(--color-accent-2)]">*</span></span>
+            <input name="companyName" required class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+          <label><span class="meta-sm block mb-2">Contact Name <span class="text-[var(--color-accent-2)]">*</span></span>
+            <input name="contactName" required class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+          <label><span class="meta-sm block mb-2">Email <span class="text-[var(--color-accent-2)]">*</span></span>
+            <input name="email" type="email" required class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+          <label><span class="meta-sm block mb-2">Phone</span>
+            <input name="phone" type="tel" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+          <label><span class="meta-sm block mb-2">Project Type <span class="text-[var(--color-accent-2)]">*</span></span>
+            <select name="projectType" required class="w-full bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none">
+              {projectTypes.map((t) => <option>{t}</option>)}
+            </select></label>
+          <label><span class="meta-sm block mb-2">Budget (optional)</span>
+            <input name="budget" placeholder="CAD or USD range" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+        </div>
+
+        <label class="block"><span class="meta-sm block mb-2">Usage <span class="text-[var(--color-accent-2)]">*</span></span>
+          <input name="usage" required placeholder="e.g. 30-second broadcast + digital, Canada/US" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+        <label class="block"><span class="meta-sm block mb-2">Territory <span class="text-[var(--color-accent-2)]">*</span></span>
+          <input name="territory" required placeholder="e.g. North America, 12 months" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+        <label class="block"><span class="meta-sm block mb-2">Deadline</span>
+          <input name="deadline" placeholder="e.g. picture lock 2026-06-15" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+        <label class="block"><span class="meta-sm block mb-2">Message</span>
+          <textarea name="message" rows="5" placeholder="Cue description, reference tracks, or specific Prime6 cuts you're eyeing." class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none resize-y"></textarea></label>
+
+        <div class="flex items-center gap-5">
+          <button type="submit" class="btn-base btn-primary">
+            <span>Request Quote</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <p data-sync-status class="meta-sm"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const mood = document.querySelector<HTMLSelectElement>('[data-sync-filter="mood"]');
+  const voc = document.querySelector<HTMLSelectElement>('[data-sync-filter="vocals"]');
+  const grid = document.querySelector<HTMLElement>('[data-sync-grid]')!;
+  const apply = () => {
+    Array.from(grid.children).forEach((el) => {
+      const h = el as HTMLElement;
+      const m = mood?.value ?? '';
+      const v = voc?.value ?? '';
+      const moods = (h.dataset.moods ?? '').split('|');
+      const match = (!m || moods.includes(m)) && (!v || h.dataset.vocals === v);
+      h.style.display = match ? '' : 'none';
+    });
+  };
+  mood?.addEventListener('change', apply);
+  voc?.addEventListener('change', apply);
+
+  const form = document.querySelector<HTMLFormElement>('[data-sync-form]');
+  const status = document.querySelector<HTMLElement>('[data-sync-status]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!status) return;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const j = await res.json();
+      if (res.ok && j.success) {
+        form.reset();
+        status.textContent = 'Received. We will respond within 48 business hours.';
+        status.style.color = '#D4B87A';
+      } else {
+        status.textContent = j.error ?? 'Something went wrong.';
+        status.style.color = '#D4B87A';
+      }
+    } catch {
+      status.textContent = 'Network error — try again.';
+    }
+  });
+</script>

@@ -1,0 +1,240 @@
+---
+import Base from '../layouts/Base.astro';
+
+const rules = [
+  { t: 'Original music only', d: "We don't review covers, remixes of others' masters, or AI-generated vocals." },
+  { t: 'Unreleased (or planned)', d: 'We prefer material not yet on DSPs. If it is, tell us.' },
+  { t: 'Streaming links only', d: "Don't upload files. We'll use your Spotify/SoundCloud/YouTube link." },
+  { t: 'You own your masters', d: "Confirm you own 100% of the work or have clearly documented licensing." },
+  { t: '500-character bio', d: 'Tell us who you are in one paragraph. No bio-ghostwriter-speak. No hype sheets.' },
+  { t: '4–6 week response', d: "We read every submission. If we're moving forward, you'll hear from us within 4–6 weeks. Due to volume, we can't reply to every one." },
+  { t: 'Free to submit. Always.', d: "If a third party ever asks you to pay to have music reviewed by Prime6, it's not us. Report it to us immediately." },
+];
+
+const genres = ['Hip-Hop', 'R&B', 'Afrobeats', 'Pop', 'Electronic', 'House', 'Amapiano', 'Alt', 'Other'];
+const pros = ['SOCAN', 'ASCAP', 'BMI', 'SESAC', 'PRS', 'Other', 'Not yet'];
+---
+
+<Base
+  title="Submit a Demo"
+  description="Submit your music to Prime6 Records. Real A&R review. 4-6 week response window. Free. Always."
+>
+  <!-- Hero -->
+  <section class="relative min-h-[60vh] md:min-h-[70vh] overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="/images/peter/peter-11.jpg" alt="" fetchpriority="high" loading="eager" class="h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/40"></div>
+    </div>
+    <div class="relative container-wide min-h-[60vh] md:min-h-[70vh] flex flex-col justify-end pb-16 pt-40">
+      <p class="meta text-[var(--color-accent-2)] mb-6">A&amp;R · Submissions</p>
+      <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 11vw, 10rem);">
+        Send the song.
+      </h1>
+      <p class="mt-8 body-lg max-w-xl text-[var(--color-fg)]/85 text-pretty">
+        Every demo is read by a real A&amp;R. If there's a fit, we'll reach out within 4–6 weeks. No bots, no algorithms, no pay-to-review.
+      </p>
+    </div>
+  </section>
+
+  <!-- Rules -->
+  <section class="border-y border-[var(--color-border)] py-16 md:py-20">
+    <div class="container-wide grid md:grid-cols-[1fr_2fr] gap-12">
+      <div>
+        <p class="meta mb-4">The rules</p>
+        <h2 class="editorial-h2">Before you send.</h2>
+      </div>
+      <ol class="space-y-6">
+        {rules.map((r, i) => (
+          <li class="flex gap-5 items-start border-b border-[var(--color-border)] pb-6 last:border-0">
+            <span class="font-display text-3xl tabular-nums text-[var(--color-accent-2)] shrink-0 leading-none">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <p class="font-display text-xl">{r.t}</p>
+              <p class="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed max-w-xl">{r.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="container-wide py-20 md:py-28">
+    <div class="grid md:grid-cols-[1fr_2fr] gap-14 items-start">
+      <div class="md:sticky md:top-28">
+        <p class="meta mb-4">The form</p>
+        <h2 class="editorial-h2">Tell us about the music.</h2>
+        <p class="mt-6 body-lg text-[var(--color-text-muted)] max-w-sm">
+          Required fields marked with <span class="text-[var(--color-accent-2)]">*</span>. Character counts are enforced — keep it tight.
+        </p>
+      </div>
+
+      <form action="/api/submit" method="post" class="space-y-8" data-submit-form novalidate>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] opacity-0" />
+
+        <fieldset class="grid md:grid-cols-2 gap-6">
+          <legend class="meta mb-2 col-span-full">Identity</legend>
+          {[
+            ['artistName', 'Artist / Stage Name', true],
+            ['legalName', 'Legal Name', true],
+            ['email', 'Email', true, 'email'],
+            ['phone', 'Phone', false, 'tel'],
+            ['location', 'City, Country', true],
+          ].map(([name, label, req, type]) => (
+            <label class="block">
+              <span class="meta-sm block mb-2">{label}{req && <span class="text-[var(--color-accent-2)]"> *</span>}</span>
+              <input name={name as string} type={(type as string) ?? 'text'} required={req as boolean} class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none transition-colors" />
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset class="grid md:grid-cols-2 gap-6">
+          <legend class="meta mb-2 col-span-full">Music</legend>
+          <label>
+            <span class="meta-sm block mb-2">Primary Genre <span class="text-[var(--color-accent-2)]">*</span></span>
+            <select name="genre" required class="w-full bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none">
+              {genres.map((g) => <option>{g}</option>)}
+            </select>
+          </label>
+          <label>
+            <span class="meta-sm block mb-2">Streaming Link (best track) <span class="text-[var(--color-accent-2)]">*</span></span>
+            <input name="streamingLink" type="url" required placeholder="https://open.spotify.com/track/…" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" />
+          </label>
+          <label>
+            <span class="meta-sm block mb-2">Instagram</span>
+            <input name="instagram" type="url" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" />
+          </label>
+          <label>
+            <span class="meta-sm block mb-2">TikTok</span>
+            <input name="tiktok" type="url" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" />
+          </label>
+          <label>
+            <span class="meta-sm block mb-2">Spotify Profile</span>
+            <input name="spotify" type="url" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" />
+          </label>
+          <label>
+            <span class="meta-sm block mb-2">PRO <span class="text-[var(--color-accent-2)]">*</span></span>
+            <select name="pro" required class="w-full bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none">
+              {pros.map((p) => <option>{p}</option>)}
+            </select>
+          </label>
+          <label>
+            <span class="meta-sm block mb-2">Monthly Spotify Listeners (optional)</span>
+            <input name="monthlyListeners" type="number" min="0" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" />
+          </label>
+        </fieldset>
+
+        <fieldset class="space-y-6">
+          <legend class="meta mb-2">Story</legend>
+          <label class="block">
+            <span class="flex items-center justify-between mb-2">
+              <span class="meta-sm">Short Bio <span class="text-[var(--color-accent-2)]">*</span></span>
+              <span class="meta-sm text-[var(--color-text-muted)]" data-count="bio">500 / 500</span>
+            </span>
+            <textarea name="bio" required maxlength="500" rows="4" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none resize-y" data-count-target="bio"></textarea>
+          </label>
+          <label class="block">
+            <span class="flex items-center justify-between mb-2">
+              <span class="meta-sm">Why Prime6? <span class="text-[var(--color-accent-2)]">*</span></span>
+              <span class="meta-sm text-[var(--color-text-muted)]" data-count="why">300 / 300</span>
+            </span>
+            <textarea name="whyPrime6" required maxlength="300" rows="3" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none resize-y" data-count-target="why"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="space-y-4 border-t border-[var(--color-border)] pt-8">
+          <legend class="meta mb-2">Confirmation</legend>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="ownsMasters" required class="mt-1 size-4 accent-[var(--color-accent-2)]" />
+            <span class="text-sm leading-relaxed text-[var(--color-fg)]/85">
+              I own 100% of this work, or I have clear and documented licensing for all contributions.
+              <span class="text-[var(--color-accent-2)]"> *</span>
+            </span>
+          </label>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="acceptsRules" required class="mt-1 size-4 accent-[var(--color-accent-2)]" />
+            <span class="text-sm leading-relaxed text-[var(--color-fg)]/85">
+              I have read and accept the submission rules above.
+              <span class="text-[var(--color-accent-2)]"> *</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="flex items-center gap-5 flex-wrap">
+          <button type="submit" class="btn-base btn-primary">
+            <span>Submit Demo</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <p data-submit-status class="meta-sm"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Success state (hidden, shown after submit) -->
+  <div id="submit-success" class="hidden fixed inset-0 z-[80] bg-[var(--color-bg)]/95 backdrop-blur-xl grid place-items-center p-6">
+    <div class="max-w-lg text-center">
+      <svg width="72" height="72" viewBox="0 0 48 48" fill="none" class="mx-auto mb-8 animate-[spin_8s_linear_infinite]">
+        <path d="M24 2 44 13.5v21L24 46 4 34.5v-21Z" stroke="#D4B87A" stroke-width="1.5" stroke-linejoin="round" />
+        <text x="24" y="30" font-family="Fraunces" font-size="16" text-anchor="middle" fill="#D4B87A">✓</text>
+      </svg>
+      <p class="meta text-[var(--color-accent-2)] mb-4">Received</p>
+      <h2 class="editorial-h2">Thank you.</h2>
+      <p class="mt-5 body-lg text-[var(--color-fg)]/85 max-w-md mx-auto">
+        Your submission is in the queue. A confirmation email is on the way with your submission ID.
+      </p>
+      <p class="mt-4 meta text-[var(--color-accent-2)]" id="submission-id"></p>
+      <p class="mt-8 meta-sm text-[var(--color-text-muted)]">Expected reply window: 4–6 weeks.<br />Keep making.</p>
+      <div class="mt-10 flex gap-4 justify-center">
+        <a href="/" class="btn-base btn-ghost">Home</a>
+        <a href="/journal" class="btn-base btn-gold">Read the Journal</a>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Character counters
+  document.querySelectorAll<HTMLElement>('[data-count]').forEach((span) => {
+    const key = span.getAttribute('data-count')!;
+    const target = document.querySelector<HTMLTextAreaElement>(`[data-count-target="${key}"]`);
+    if (!target) return;
+    const max = parseInt(target.getAttribute('maxlength') ?? '0', 10);
+    const update = () => (span.textContent = `${max - target.value.length} / ${max}`);
+    target.addEventListener('input', update);
+  });
+
+  // Submit handler
+  const form = document.querySelector<HTMLFormElement>('[data-submit-form]');
+  const status = document.querySelector<HTMLElement>('[data-submit-status]');
+  const success = document.getElementById('submit-success');
+  const idEl = document.getElementById('submission-id');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!status) return;
+    status.textContent = 'Sending…';
+    status.style.color = 'var(--color-text-muted)';
+    const fd = new FormData(form);
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: fd });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.success) {
+        form.reset();
+        if (success && idEl) {
+          idEl.textContent = j.submissionId ?? '';
+          success.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+        status.textContent = '';
+      } else if (res.status === 429) {
+        status.textContent = j.error ?? "You've already submitted recently. Please wait 24 hours before submitting again.";
+        status.style.color = '#D4B87A';
+      } else {
+        status.textContent = j.error ?? 'Something went wrong. Please try again.';
+        status.style.color = '#D4B87A';
+      }
+    } catch {
+      status.textContent = 'Network error — try again.';
+    }
+  });
+</script>

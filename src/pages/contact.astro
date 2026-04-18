@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+
+const cards = [
+  { t: 'General', email: 'hello@prime6records.com', desc: 'All other inquiries.' },
+  { t: 'Press', email: 'press@prime6records.com', desc: 'Journalists, bloggers, podcasts, interviews.' },
+  { t: 'Submissions', email: 'submissions@prime6records.com', desc: 'Demos welcome via /submit. Please do not email demos directly.', button: { href: '/submit', text: 'Go to /submit' } },
+];
+---
+
+<Base title="Contact" description="How to reach Prime6 Records. General, press, and submissions. Toronto. 647-391-5336.">
+  <!-- Hero -->
+  <section class="relative min-h-[70vh] overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="/images/peter/peter-05.jpg" alt="" fetchpriority="high" loading="eager" class="h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black"></div>
+    </div>
+    <div class="relative container-wide min-h-[70vh] flex flex-col justify-end pb-14 pt-40">
+      <p class="meta text-[var(--color-accent-2)] mb-6">Contact</p>
+      <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 10vw, 9rem);">
+        Toronto. Canada.<br/><span class="italic font-normal text-[var(--color-text-muted)]">Open line.</span>
+      </h1>
+    </div>
+  </section>
+
+  <!-- 3 cards -->
+  <section class="container-wide py-20 md:py-24 grid md:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+    {cards.map((c) => (
+      <div class="bg-[var(--color-bg)] p-8 md:p-10">
+        <p class="meta mb-4 text-[var(--color-accent-2)]">{c.t}</p>
+        <p class="font-display text-2xl md:text-3xl tracking-[-0.02em]">{c.email}</p>
+        <p class="mt-4 text-sm text-[var(--color-text-muted)] max-w-sm">{c.desc}</p>
+        {c.button ? (
+          <a href={c.button.href} class="btn-base btn-gold mt-6 inline-flex">{c.button.text}</a>
+        ) : (
+          <a href={`mailto:${c.email}`} class="btn-base btn-ghost mt-6 inline-flex">Email</a>
+        )}
+      </div>
+    ))}
+  </section>
+
+  <!-- Phone + address -->
+  <section class="border-y border-[var(--color-border)] py-16">
+    <div class="container-wide grid md:grid-cols-3 gap-10 items-center">
+      <div>
+        <p class="meta mb-3">Phone</p>
+        <a href="tel:+16473915336" class="font-display text-3xl md:text-4xl link-underline">647-391-5336</a>
+      </div>
+      <div>
+        <p class="meta mb-3">HQ</p>
+        <p class="font-display text-xl">Toronto, Ontario<br/>Canada</p>
+      </div>
+      <div>
+        <p class="meta mb-3">Social</p>
+        <div class="flex gap-4">
+          <a href="https://instagram.com/prime6records" target="_blank" rel="noopener" class="meta link-underline">Instagram</a>
+          <a href="https://tiktok.com/@prime6records" target="_blank" rel="noopener" class="meta link-underline">TikTok</a>
+          <a href="https://youtube.com/@prime6records" target="_blank" rel="noopener" class="meta link-underline">YouTube</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="container-wide py-20 md:py-28">
+    <div class="grid md:grid-cols-[1fr_2fr] gap-14">
+      <div class="md:sticky md:top-28">
+        <p class="meta mb-3">Message us</p>
+        <h2 class="editorial-h2">Send a note.</h2>
+        <p class="mt-6 body-lg text-[var(--color-text-muted)] max-w-sm">
+          Please note: demo submissions have their own form at <a href="/submit" class="link-underline text-[var(--color-accent-2)]">/submit</a>. Messages sent here do not enter the A&amp;R queue.
+        </p>
+      </div>
+      <form action="/api/contact" method="post" class="space-y-5" data-contact-form novalidate>
+        <input type="text" name="website" tabindex="-1" class="absolute -left-[9999px]" />
+        <div class="grid md:grid-cols-2 gap-5">
+          <label><span class="meta-sm block mb-2">Name *</span>
+            <input name="name" required class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+          <label><span class="meta-sm block mb-2">Email *</span>
+            <input name="email" type="email" required class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none" /></label>
+        </div>
+        <label class="block"><span class="meta-sm block mb-2">Topic *</span>
+          <select name="topic" required class="w-full bg-[var(--color-bg)] border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none">
+            <option>General</option><option>Press</option><option>Partnerships</option><option>Sync</option><option>Other</option>
+          </select></label>
+        <label class="block"><span class="meta-sm block mb-2">Message *</span>
+          <textarea name="message" required rows="6" class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-3.5 outline-none resize-y"></textarea></label>
+        <div class="flex items-center gap-5">
+          <button type="submit" class="btn-base btn-primary">Send</button>
+          <p data-contact-status class="meta-sm"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const s = document.querySelector<HTMLElement>('[data-contact-status]');
+  f?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!s) return;
+    s.textContent = 'Sending…';
+    try {
+      const res = await fetch(f.action, { method: 'POST', body: new FormData(f) });
+      const j = await res.json();
+      if (res.ok && j.success) { s.textContent = 'Sent. Thanks.'; s.style.color = '#D4B87A'; f.reset(); }
+      else { s.textContent = j.error ?? 'Something went wrong.'; }
+    } catch { s.textContent = 'Network error.'; }
+  });
+</script>

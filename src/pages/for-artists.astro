@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+
+const services = [
+  { n: '01', t: 'A&R', d: 'Pre-production, song selection, studio builds, feature brokering, and creative direction. We are in the room.' },
+  { n: '02', t: 'Mixing & Mastering', d: 'In-house engineers trained at Revolution and Noble Street. Analog-first signal path. Dolby Atmos capable.' },
+  { n: '03', t: 'Distribution', d: 'One-stop global distribution via our own pipeline. Audio, video, metadata, artwork — handled with care.' },
+  { n: '04', t: 'Marketing & PR', d: 'Earned, paid, social, and press. Real relationships with Toronto, NYC, LA, Lagos, and London press contacts.' },
+  { n: '05', t: 'Sync Licensing', d: 'Film, TV, advertising, games, and trailer placements. One-stop rights. Fast turnarounds.' },
+  { n: '06', t: 'Tour Support', d: 'From first 100-cap rooms to amphitheatre openings. Routing, buying, merch, and tour accounting.' },
+];
+
+const howWeWork = [
+  ['First Conversation', 'Before any paper. No timeline. We listen to everything you have, we ask questions, you ask questions.'],
+  ['Pre-Production', 'Two to six weeks of sonic direction, co-writes (if useful), and picking the first single.'],
+  ['Recording', 'Our studio. Your home setup. A destination build. Whatever the song needs. No pressure cooker timelines.'],
+  ['Release', 'Marketing 90 days out. Press 60 days out. Assets delivered 30 days out. Drop day is calm because the work is done.'],
+  ['Lifecycle', 'Every release gets 12 months of support minimum. Sync pitching, playlist pitching, DSP reviews, tour routing.'],
+];
+---
+
+<Base
+  title="For Artists"
+  description="What it means to sign to Prime6 Records. A&R, mixing, distribution, marketing, sync, and touring — six sides of the same hexagon."
+>
+  <!-- Hero -->
+  <section class="relative min-h-[75vh] overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="/images/peter/peter-09.jpg" alt="" fetchpriority="high" loading="eager" class="h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black"></div>
+    </div>
+    <div class="relative container-wide min-h-[75vh] flex flex-col justify-end pb-16 pt-40">
+      <p class="meta text-[var(--color-accent-2)] mb-6">For Artists</p>
+      <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 11vw, 10rem);">
+        Six sides.<br/><span class="italic font-normal">One hexagon.</span>
+      </h1>
+      <p class="mt-8 body-lg max-w-xl text-[var(--color-fg)]/85 text-pretty">
+        Every part of what we do is a side of the same hexagon. Lose one and the whole thing wobbles. Here's what you get when you sign.
+      </p>
+    </div>
+  </section>
+
+  <!-- Service hexagons -->
+  <section class="container-wide py-20 md:py-28">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)]">
+      {services.map((s) => (
+        <div class="bg-[var(--color-bg)] p-8 md:p-10 relative group hover:bg-[var(--color-muted)] transition-colors">
+          <!-- hex icon -->
+          <svg width="60" height="60" viewBox="0 0 60 60" class="mb-6 text-[var(--color-accent-2)] opacity-60 group-hover:opacity-100 transition-opacity">
+            <path d="M30 3 54 17v26L30 57 6 43V17Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+            <text x="30" y="37" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="currentColor" letter-spacing="1">{s.n}</text>
+          </svg>
+          <h3 class="editorial-h3">{s.t}</h3>
+          <p class="mt-4 text-[var(--color-text-muted)] body-lg text-pretty max-w-sm">{s.d}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- How We Work -->
+  <section class="border-y border-[var(--color-border)] py-20 md:py-28">
+    <div class="container-wide grid md:grid-cols-[1fr_2fr] gap-14">
+      <div>
+        <p class="meta mb-3">Process</p>
+        <h2 class="editorial-h2">How we work.</h2>
+      </div>
+      <ol class="space-y-8">
+        {howWeWork.map(([t, d], i) => (
+          <li class="grid grid-cols-[60px_1fr] gap-5 border-b border-[var(--color-border)] pb-8 last:border-0">
+            <p class="font-display text-4xl tabular-nums text-[var(--color-accent-2)] leading-none">{String(i + 1).padStart(2, '0')}</p>
+            <div>
+              <p class="font-display text-2xl">{t}</p>
+              <p class="mt-2 text-[var(--color-text-muted)] body-lg max-w-xl text-pretty">{d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- How We Pay -->
+  <section class="container-wide py-20 md:py-28">
+    <div class="grid md:grid-cols-[1fr_2fr] gap-14">
+      <div>
+        <p class="meta mb-3">Transparency</p>
+        <h2 class="editorial-h2">How we pay.</h2>
+      </div>
+      <div class="space-y-6 text-[var(--color-fg)]/85 body-lg text-pretty">
+        <p>
+          Every Prime6 deal starts with the artist owning their masters. We take an ownership stake in recordings we fund — never the underlying compositions.
+        </p>
+        <div class="grid sm:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)] my-8 text-center">
+          {[
+            ['50/50', 'Net profit split on all recordings we fund, after recoupment.'],
+            ['100%', 'Of your songwriting royalties stay with you. Always.'],
+            ['0', 'Admin deductions. No reserves. No holdbacks. We hate them too.'],
+          ].map(([big, small]) => (
+            <div class="bg-[var(--color-bg)] p-6">
+              <p class="font-display text-5xl md:text-6xl text-[var(--color-accent-2)] leading-none">{big}</p>
+              <p class="meta mt-4 text-[var(--color-text-muted)]">{small}</p>
+            </div>
+          ))}
+        </div>
+        <p>
+          We pay monthly. We publish a statement template on our <a href="/privacy" class="link-underline text-[var(--color-accent-2)]">transparency page</a> that every signed artist can read and understand. No asterisks.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="border-t border-[var(--color-border)] py-24 text-center">
+    <p class="meta mb-5">Ready?</p>
+    <h2 class="editorial-h2 text-balance">Send us a song.</h2>
+    <p class="mt-6 body-lg max-w-md mx-auto text-[var(--color-text-muted)]">
+      Every demo that hits our inbox is read by a real A&amp;R. No bots. No algorithms. No pay-to-review.
+    </p>
+    <a href="/submit" class="btn-base btn-primary mt-10 inline-flex">
+      <span>Submit a Demo</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+  </section>
+</Base>

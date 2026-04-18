@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+
+const about = await getEntry('pages', 'about');
+const { Content: Manifesto } = about ? await render(about) : { Content: null };
+// Render manifesto and peterBio as raw markdown via small helper
+// Simpler: embed markdown body. We have markdown content in separate fields, so we use remarkPluginFrontmatter? Actually content is under `manifesto` key, not body.
+// Instead we parse markdown manually for simplicity with marked — but to avoid new deps, we just render as plain HTML with line breaks.
+function toHtml(md: string | undefined): string {
+  if (!md) return '';
+  return md
+    .trim()
+    .split(/\n{2,}/)
+    .map((para) => {
+      if (para.startsWith('#')) {
+        const [, hashes, text] = /^(#{1,4})\s*(.*)/.exec(para) ?? [];
+        const level = hashes?.length ?? 2;
+        return `<h${level} class="editorial-h3 mt-10 mb-4">${text}</h${level}>`;
+      }
+      const inline = para
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/_(.+?)_/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="link-underline text-[var(--color-accent-2)]">$1</a>');
+      return `<p class="body-lg text-[var(--color-fg)]/85 text-pretty mb-5">${inline.replace(/\n/g, '<br/>')}</p>`;
+    })
+    .join('\n');
+}
+const manifestoHtml = toHtml(about?.data.manifesto);
+const peterHtml = toHtml(about?.data.peterBio);
+---
+
+<Base title="About Prime6" description="The story behind Prime6 Records. Founded in Toronto 2024 by Peter E. Built by artists. Run like a business.">
+  <!-- Hero -->
+  <section class="relative min-h-[85vh] overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="/images/peter/peter-10.jpg" alt="" fetchpriority="high" loading="eager" class="h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent"></div>
+    </div>
+    <div class="relative container-wide min-h-[85vh] flex flex-col justify-end pb-16 pt-40">
+      <p class="meta text-[var(--color-accent-2)] mb-6">Prime6 · Est. Toronto · 2024</p>
+      <h1 class="hero-display text-balance" style="font-size: clamp(3rem, 11vw, 10rem);">
+        A label, not<br/><span class="italic font-normal">a pipeline.</span>
+      </h1>
+      <p class="mt-8 body-lg max-w-xl text-[var(--color-fg)]/85 text-pretty">
+        Prime6 Records is a Toronto-based independent record label. We sign artists we'd listen to on our own time — then build the structure the music deserves.
+      </p>
+    </div>
+  </section>
+
+  <!-- Manifesto -->
+  <section class="container-wide py-20 md:py-28 grid md:grid-cols-[1fr_2fr] gap-14">
+    <div>
+      <p class="meta mb-3">Manifesto</p>
+      <h2 class="editorial-h2">Why we exist.</h2>
+    </div>
+    <div class="prose prose-invert max-w-none" set:html={manifestoHtml}></div>
+  </section>
+
+  <!-- Peter -->
+  <section class="border-y border-[var(--color-border)] py-20 md:py-28">
+    <div class="container-wide grid md:grid-cols-[1fr_1.3fr] gap-14 items-start">
+      <div class="relative">
+        <img src="/images/peter/peter-07.jpg" alt="Peter E." loading="lazy" class="w-full aspect-[4/5] object-cover border border-[var(--color-border)]" />
+        <div class="absolute -bottom-4 -right-4 bg-[var(--color-accent)] px-4 py-2">
+          <p class="meta">RIAA Certified · CARAS</p>
+        </div>
+      </div>
+      <div>
+        <p class="meta mb-3">Founder</p>
+        <h2 class="editorial-h2 mb-8">Peter E.</h2>
+        <div class="prose prose-invert max-w-none" set:html={peterHtml}></div>
+        <div class="mt-8 flex gap-4">
+          <a href="tel:+16473915336" class="btn-base btn-ghost">Call 647-391-5336</a>
+          <a href="mailto:hello@prime6records.com" class="btn-base btn-gold">Email Peter</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Milestones -->
+  <section class="container-wide py-20 md:py-28">
+    <p class="meta mb-3">Timeline</p>
+    <h2 class="editorial-h2 mb-12">Milestones.</h2>
+    <ol class="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+      {
+        about?.data.milestones?.map((m) => (
+          <li class="grid grid-cols-[120px_1fr] gap-6 py-8 px-2">
+            <p class="font-display text-4xl text-[var(--color-accent-2)] tabular-nums">{m.year}</p>
+            <div>
+              <p class="font-display text-2xl">{m.title}</p>
+              <p class="mt-2 text-[var(--color-text-muted)] body-lg max-w-xl text-pretty">{m.description}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- Photo grid -->
+  <section class="border-t border-[var(--color-border)] py-20 md:py-28">
+    <div class="container-wide grid grid-cols-2 md:grid-cols-3 gap-4">
+      {['/images/peter/peter-02.jpg', '/images/peter/peter-05.jpg', '/images/peter/peter-07.jpg', '/images/peter/peter-04.jpg', '/images/peter/peter-03.jpg', '/images/peter/peter-06.jpg'].map((src, i) => (
+        <img src={src} alt="" loading="lazy" class={`w-full object-cover ${i % 5 === 0 ? 'aspect-[3/4] md:col-span-1' : 'aspect-[4/5]'}`} />
+      ))}
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="border-t border-[var(--color-border)] py-24 text-center">
+    <div class="container-wide max-w-3xl mx-auto">
+      <p class="meta mb-5">What's next</p>
+      <h2 class="editorial-h2 text-balance">Work with us.</h2>
+      <div class="mt-10 flex gap-4 justify-center flex-wrap">
+        <a href="/submit" class="btn-base btn-primary">Submit A Demo</a>
+        <a href="/for-artists" class="btn-base btn-ghost">Our Services</a>
+        <a href="/sync" class="btn-base btn-gold">Sync Licensing</a>
+      </div>
+    </div>
+  </section>
+</Base>
