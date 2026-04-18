@@ -1,0 +1,125 @@
+---
+import HexMark from '../ui/HexMark.astro';
+const year = new Date().getFullYear();
+
+const cols = [
+  {
+    label: 'Explore',
+    links: [
+      { href: '/artists', text: 'Artists' },
+      { href: '/releases', text: 'Releases' },
+      { href: '/journal', text: 'Journal' },
+      { href: '/events', text: 'Events' },
+      { href: '/playlists', text: 'Playlists' },
+    ],
+  },
+  {
+    label: 'For Artists',
+    links: [
+      { href: '/submit', text: 'Submit Demo' },
+      { href: '/for-artists', text: 'Our Services' },
+      { href: '/sync', text: 'Sync Licensing' },
+      { href: '/store', text: 'Store' },
+    ],
+  },
+  {
+    label: 'Company',
+    links: [
+      { href: '/about', text: 'About' },
+      { href: '/contact', text: 'Contact' },
+      { href: 'mailto:press@prime6records.com', text: 'Press' },
+      { href: 'tel:+16473915336', text: '647-391-5336' },
+    ],
+  },
+  {
+    label: 'Legal',
+    links: [
+      { href: '/privacy', text: 'Privacy' },
+      { href: '/terms', text: 'Terms' },
+      { href: '/cookies', text: 'Cookies' },
+      { href: '/rss.xml', text: 'RSS' },
+    ],
+  },
+];
+
+const socials = [
+  { href: 'https://instagram.com/prime6records', label: 'Instagram', icon: 'ig' },
+  { href: 'https://tiktok.com/@prime6records', label: 'TikTok', icon: 'tt' },
+  { href: 'https://youtube.com/@prime6records', label: 'YouTube', icon: 'yt' },
+  { href: 'https://open.spotify.com/user/prime6records', label: 'Spotify', icon: 'sp' },
+];
+---
+
+<footer class="relative mt-32 bg-[var(--color-bg)]">
+  <div class="rule"></div>
+
+  <!-- Mega mark -->
+  <div class="container-wide pt-20 pb-14">
+    <div class="flex items-end justify-between gap-8 flex-wrap">
+      <div>
+        <p class="meta mb-4">Toronto · Global · Prime</p>
+        <h2 class="font-display text-[clamp(3rem,10vw,9rem)] leading-[0.85] tracking-[-0.045em]">
+          Prime<span class="text-[var(--color-accent)]">6</span>
+        </h2>
+      </div>
+      <div class="max-w-sm">
+        <p class="text-[var(--color-text-muted)] text-pretty body-lg">
+          Built by artists. Run like a business. We sign the artists we'd listen to on our own time.
+        </p>
+        <a href="/submit" class="mt-5 inline-flex items-center gap-2 link-underline font-mono text-[11px] tracking-[0.22em] uppercase">
+          Submit Demo →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="container-wide grid gap-10 md:grid-cols-[1.4fr_repeat(4,1fr)] py-14">
+    <div class="space-y-5">
+      <HexMark size={36} showText={false} />
+      <p class="meta">Prime6 Records Inc.</p>
+      <p class="text-sm text-[var(--color-text-muted)] leading-relaxed">
+        Toronto, Ontario, Canada<br />
+        <a href="tel:+16473915336" class="link-underline">647-391-5336</a><br />
+        <a href="mailto:hello@prime6records.com" class="link-underline">hello@prime6records.com</a>
+      </p>
+      <div class="flex items-center gap-3 pt-2">
+        {socials.map((s) => (
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noopener"
+            aria-label={s.label}
+            class="size-9 grid place-items-center border border-[var(--color-border)] hover:border-[var(--color-fg)] hover:text-[var(--color-fg)] text-[var(--color-text-muted)] transition-colors"
+          >
+            <span class="font-mono text-[10px] tracking-wider">{s.icon.toUpperCase()}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+    {
+      cols.map((c) => (
+        <div>
+          <p class="meta mb-5">{c.label}</p>
+          <ul class="space-y-3">
+            {c.links.map((l) => (
+              <li>
+                <a href={l.href} class="text-sm text-[var(--color-fg)] hover:text-[var(--color-accent-2)] transition-colors link-underline">
+                  {l.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="container-wide py-8 flex flex-wrap items-center justify-between gap-4 text-[var(--color-text-muted)]">
+    <p class="meta">© {year} Prime6 Records Inc. · Toronto, Canada</p>
+    <p class="meta">Proudly Canadian Indie · Open to the world</p>
+  </div>
+</footer>

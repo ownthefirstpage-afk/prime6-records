@@ -1,0 +1,19 @@
+---
+interface Props {
+  variant?: 'default' | 'navy' | 'gold' | 'outline';
+  class?: string;
+}
+const { variant = 'default', class: className = '' } = Astro.props;
+const variants: Record<string, string> = {
+  default: 'bg-[var(--color-muted)] text-[var(--color-fg)] border border-[var(--color-border)]',
+  navy: 'bg-[var(--color-accent)] text-[var(--color-fg)] border border-[var(--color-accent)]',
+  gold: 'bg-transparent text-[var(--color-accent-2)] border border-[var(--color-accent-2)]',
+  outline: 'bg-transparent text-[var(--color-text-muted)] border border-[var(--color-border)]',
+};
+---
+
+<span
+  class={`inline-flex items-center gap-2 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] uppercase ${variants[variant]} ${className}`}
+>
+  <slot />
+</span>

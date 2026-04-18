@@ -1,0 +1,40 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'ghost' | 'gold';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+  dataAttrs?: Record<string, string>;
+}
+const {
+  href,
+  variant = 'ghost',
+  size = 'md',
+  class: className = '',
+  type = 'button',
+  disabled,
+  target,
+  rel,
+  ariaLabel,
+} = Astro.props;
+const sizeClass =
+  size === 'sm' ? 'px-4 py-2.5 text-[10px]' : size === 'lg' ? 'px-7 py-4 text-[12px]' : '';
+const classes = `btn-base btn-${variant} ${sizeClass} ${className}`;
+---
+
+{
+  href ? (
+    <a href={href} class={classes} target={target} rel={rel} aria-label={ariaLabel}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={classes} disabled={disabled} aria-label={ariaLabel}>
+      <slot />
+    </button>
+  )
+}

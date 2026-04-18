@@ -1,0 +1,112 @@
+---
+import HexMark from '../ui/HexMark.astro';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/artists', label: 'Artists' },
+  { href: '/releases', label: 'Releases' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/events', label: 'Events' },
+  { href: '/sync', label: 'Sync' },
+  { href: '/about', label: 'About' },
+];
+const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
+---
+
+<header
+  id="site-header"
+  class="fixed top-0 inset-x-0 z-50 transition-all duration-500"
+  data-transparent="true"
+>
+  <div class="absolute inset-0 bg-[rgba(10,10,10,0.0)] backdrop-blur-0 transition-all duration-500 pointer-events-none" data-bg></div>
+  <div class="relative container-wide flex items-center justify-between py-5 md:py-6">
+    <HexMark size={34} />
+
+    <nav class="hidden md:flex items-center gap-8" aria-label="Primary">
+      {
+        nav.map((n) => (
+          <a
+            href={n.href}
+            class:list={[
+              'relative font-mono text-[11px] tracking-[0.22em] uppercase link-underline transition-colors',
+              isActive(n.href) ? 'text-[var(--color-fg)]' : 'text-[var(--color-text-muted)] hover:text-[var(--color-fg)]',
+            ]}
+          >
+            {n.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href="/submit"
+        class="btn-base btn-primary hidden sm:inline-flex"
+      >
+        <span>Submit Demo</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
+      </a>
+      <button id="menu-toggle" class="md:hidden p-2" aria-label="Open menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 17h16" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="rule opacity-40"></div>
+</header>
+
+<!-- Mobile drawer -->
+<div id="mobile-menu" class="fixed inset-0 z-[60] bg-[var(--color-bg)] hidden" aria-hidden="true">
+  <div class="container-wide flex items-center justify-between py-5">
+    <HexMark size={34} />
+    <button id="menu-close" class="p-2" aria-label="Close menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+    </button>
+  </div>
+  <nav class="container-wide pt-10 pb-16 flex flex-col gap-8" aria-label="Mobile">
+    {
+      nav.concat([{ href: '/submit', label: 'Submit Demo' }, { href: '/for-artists', label: 'For Artists' }, { href: '/contact', label: 'Contact' }]).map((n) => (
+        <a href={n.href} class="font-display text-4xl tracking-tight">
+          {n.label}
+        </a>
+      ))
+    }
+  </nav>
+</div>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const bg = header.querySelector<HTMLElement>('[data-bg]')!;
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (y > 24) {
+      bg.style.background = 'rgba(10,10,10,0.78)';
+      bg.style.backdropFilter = 'blur(14px) saturate(140%)';
+      bg.style.borderBottom = '1px solid var(--color-border)';
+    } else {
+      bg.style.background = 'transparent';
+      bg.style.backdropFilter = 'blur(0)';
+      bg.style.borderBottom = 'none';
+    }
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const toggle = document.getElementById('menu-toggle');
+  const close = document.getElementById('menu-close');
+  const menu = document.getElementById('mobile-menu')!;
+  toggle?.addEventListener('click', () => {
+    menu.classList.remove('hidden');
+    menu.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  });
+  close?.addEventListener('click', () => {
+    menu.classList.add('hidden');
+    menu.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  });
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+    menu.classList.add('hidden');
+    document.body.style.overflow = '';
+  }));
+</script>

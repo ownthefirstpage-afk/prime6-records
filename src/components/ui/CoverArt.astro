@@ -1,0 +1,71 @@
+---
+interface Props {
+  title: string;
+  artist?: string;
+  src?: string;
+  class?: string;
+  rounded?: boolean;
+  aspect?: 'square' | 'wide';
+  seed?: string | number;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+const {
+  title,
+  artist = '',
+  src,
+  class: className = '',
+  aspect = 'square',
+  seed,
+  loading = 'lazy',
+  fetchpriority = 'auto',
+} = Astro.props;
+// Deterministic hue from seed for consistent placeholder colors per release
+function hash(s: string) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h << 5) - h + s.charCodeAt(i);
+  return Math.abs(h);
+}
+const key = String(seed ?? title + artist);
+const h = hash(key);
+const rotate = h % 360;
+const stop1 = `hsl(${(h % 40) + 210}, ${35 + (h % 25)}%, ${12 + (h % 10)}%)`;
+const stop2 = `hsl(${(h % 60) + 200}, ${40 + (h % 20)}%, ${6 + (h % 6)}%)`;
+const letters = (artist || title).slice(0, 2).toUpperCase();
+const aspectClass = aspect === 'square' ? 'aspect-square' : 'aspect-[16/10]';
+---
+
+<div class={`relative overflow-hidden bg-[var(--color-muted)] ${aspectClass} ${className}`}>
+  {
+    src ? (
+      <img
+        src={src}
+        alt={`${title}${artist ? ` — ${artist}` : ''}`}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        class="h-full w-full object-cover"
+      />
+    ) : (
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="h-full w-full">
+        <defs>
+          <linearGradient id={`g-${key}`} x1="0" y1="0" x2="1" y2="1" gradientTransform={`rotate(${rotate} 0.5 0.5)`}>
+            <stop offset="0%" stop-color={stop1} />
+            <stop offset="100%" stop-color={stop2} />
+          </linearGradient>
+          <pattern id={`p-${key}`} width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M20 2 38 12v20L20 42 2 32V12Z" fill="none" stroke="#1B3A6B" stroke-opacity="0.15" stroke-width="0.6" />
+          </pattern>
+        </defs>
+        <rect width="400" height="400" fill={`url(#g-${key})`} />
+        <rect width="400" height="400" fill={`url(#p-${key})`} />
+        <g transform="translate(200 210)" text-anchor="middle">
+          <text font-family="Fraunces, Georgia, serif" font-size="94" font-weight="600" fill="#F5F5F0" opacity="0.92">{letters}</text>
+        </g>
+        <g transform="translate(30 370)">
+          <path d="M0 0 L20 0" stroke="#D4B87A" stroke-width="1" />
+          <text x="28" y="4" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2" fill="#D4B87A" opacity="0.85">PRIME6 RECORDS</text>
+        </g>
+      </svg>
+    )
+  }
+</div>

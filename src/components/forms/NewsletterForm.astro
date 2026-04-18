@@ -1,0 +1,65 @@
+---
+interface Props {
+  variant?: 'full' | 'compact';
+}
+const { variant = 'full' } = Astro.props;
+---
+
+<form
+  action="/api/newsletter"
+  method="post"
+  class={variant === 'full' ? 'space-y-5' : 'flex flex-wrap gap-3 max-w-lg'}
+  data-newsletter-form
+>
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] opacity-0" />
+  <label class={variant === 'full' ? 'block' : 'flex-1'}>
+    <span class="sr-only">Email</span>
+    <input
+      type="email"
+      name="email"
+      required
+      placeholder="your@email.com"
+      class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-4 font-mono text-sm tracking-wider outline-none transition-colors"
+    />
+  </label>
+  {variant === 'full' && (
+    <label class="block">
+      <span class="sr-only">Phone (optional)</span>
+      <input
+        type="tel"
+        name="phone"
+        placeholder="Phone (optional — for SMS drops)"
+        class="w-full bg-transparent border border-[var(--color-border)] focus:border-[var(--color-accent-2)] px-4 py-4 font-mono text-sm tracking-wider outline-none transition-colors"
+      />
+    </label>
+  )}
+  <button type="submit" class="btn-base btn-primary w-full md:w-auto">
+    <span>Subscribe</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+  </button>
+  <p data-newsletter-status class="meta-sm text-[var(--color-accent-2)] hidden"></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((f) => {
+    const status = f.querySelector<HTMLElement>('[data-newsletter-status]')!;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.classList.remove('hidden');
+      status.textContent = 'Sending…';
+      const fd = new FormData(f);
+      try {
+        const res = await fetch(f.action, { method: 'POST', body: fd });
+        if (res.ok) {
+          status.textContent = "You're in. Welcome to the family.";
+          f.reset();
+        } else {
+          const j = await res.json().catch(() => ({ error: 'Something went wrong.' }));
+          status.textContent = j.error ?? 'Something went wrong.';
+        }
+      } catch {
+        status.textContent = 'Network error — try again.';
+      }
+    });
+  });
+</script>

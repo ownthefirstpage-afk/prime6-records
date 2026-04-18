@@ -1,0 +1,39 @@
+---
+interface Props {
+  size?: number;
+  showText?: boolean;
+  class?: string;
+}
+const { size = 40, showText = true, class: className = '' } = Astro.props;
+---
+
+<a href="/" class={`inline-flex items-center gap-3 group ${className}`} aria-label="Prime6 Records — Home">
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 48 48"
+    fill="none"
+    class="shrink-0 transition-transform duration-500 group-hover:rotate-[60deg]"
+  >
+    <path
+      d="M24 2 44 13.5v21L24 46 4 34.5v-21Z"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linejoin="round"
+    />
+    <text
+      x="24"
+      y="30"
+      font-family="Fraunces, Georgia, serif"
+      font-size="16"
+      font-weight="600"
+      text-anchor="middle"
+      fill="currentColor"
+    >6</text>
+  </svg>
+  {showText && (
+    <span class="font-mono text-[11px] tracking-[0.28em] uppercase leading-none">
+      Prime6<span class="text-[var(--color-text-muted)] ml-1">Records</span>
+    </span>
+  )}
+</a>

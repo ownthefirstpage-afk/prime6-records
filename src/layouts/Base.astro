@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import LoadingScreen from '../components/layout/LoadingScreen.astro';
+import SEO from '../components/ui/SEO.astro';
+import PersistentPlayer from '../components/layout/PersistentPlayer';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'music.album' | 'music.song' | 'profile';
+  jsonLd?: Record<string, any> | Record<string, any>[];
+  publishedTime?: Date | string;
+  noIndex?: boolean;
+  hideHeader?: boolean;
+  hideFooter?: boolean;
+  transparentHeader?: boolean;
+}
+const {
+  title,
+  description,
+  image,
+  type,
+  jsonLd,
+  publishedTime,
+  noIndex,
+  hideHeader,
+  hideFooter,
+  transparentHeader = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://open.spotify.com" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Prime6 Records — Journal" href="/rss.xml" />
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      type={type}
+      jsonLd={jsonLd}
+      publishedTime={publishedTime}
+      noIndex={noIndex}
+    />
+    <ClientRouter />
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999] bg-[var(--color-fg)] text-[var(--color-bg)] px-3 py-2 meta">Skip to content</a>
+    <LoadingScreen />
+    <div class="noise" aria-hidden="true"></div>
+    {!hideHeader && <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    {!hideFooter && <Footer />}
+    <PersistentPlayer client:idle />
+
+    <!-- Play button delegation: any <button data-play="..." data-title="..." data-artist="..." data-cover="..."> triggers the persistent player -->
+    <script>
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-play]');
+        if (!btn) return;
+        const src = btn.getAttribute('data-play')!;
+        if (!src) return;
+        const track = {
+          id: btn.getAttribute('data-id') ?? src,
+          title: btn.getAttribute('data-title') ?? 'Untitled',
+          artist: btn.getAttribute('data-artist') ?? 'Unknown',
+          cover: btn.getAttribute('data-cover') ?? undefined,
+          src,
+        };
+        (window as any).__prime6Player?.play(track);
+      });
+    </script>
+
+    <!-- Reveal on scroll -->
+    <script>
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -60px 0px' },
+      );
+      const observe = () => document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
+      observe();
+      document.addEventListener('astro:page-load', observe);
+    </script>
+  </body>
+</html>

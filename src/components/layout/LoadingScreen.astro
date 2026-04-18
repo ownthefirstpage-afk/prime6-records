@@ -1,0 +1,22 @@
+---
+// Loading screen that flashes briefly on first paint then dissolves.
+---
+<div id="loading-screen" class="fixed inset-0 z-[100] bg-[var(--color-bg)] grid place-items-center pointer-events-none transition-opacity duration-[700ms] ease-out">
+  <div class="flex flex-col items-center gap-6">
+    <svg width="64" height="64" viewBox="0 0 48 48" fill="none" class="animate-[spin_6s_linear_infinite]">
+      <path d="M24 2 44 13.5v21L24 46 4 34.5v-21Z" stroke="var(--color-accent-2)" stroke-width="1.5" stroke-linejoin="round" />
+    </svg>
+    <p class="meta">Prime6 Records</p>
+  </div>
+</div>
+<script>
+  const el = document.getElementById('loading-screen');
+  if (el) {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 700);
+      }, 250);
+    });
+  }
+</script>
