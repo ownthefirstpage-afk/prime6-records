@@ -1,0 +1,231 @@
+backend:
+  name: github
+  repo: ownthefirstpage-afk/prime6-records
+  branch: main
+  base_url: https://prime6records.com
+  auth_endpoint: api/auth
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+site_url: https://prime6records.com
+display_url: https://prime6records.com
+logo_url: https://prime6records.com/favicon.svg
+
+publish_mode: simple
+
+collections:
+  - name: artists
+    label: Artists
+    folder: src/content/artists
+    create: true
+    slug: "{{slug}}"
+    identifier_field: name
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: slug, label: Slug, widget: string }
+      - name: genre
+        label: Genre
+        widget: select
+        multiple: true
+        options: [Hip-Hop, R&B, Afrobeats, Pop, Electronic, House, Amapiano, Alt, Other]
+      - { name: hometown, label: Hometown, widget: string, required: false }
+      - { name: signedDate, label: Signed Date, widget: date }
+      - { name: featured, label: Featured on homepage, widget: boolean, default: false }
+      - { name: portrait, label: Portrait (B&W preferred), widget: image, required: false }
+      - { name: heroImage, label: Hero Image (cinematic), widget: image, required: false }
+      - { name: bio, label: Bio, widget: markdown }
+      - { name: spotifyArtistId, label: Spotify Artist ID, widget: string, required: false }
+      - { name: appleMusicUrl, label: Apple Music URL, widget: string, required: false }
+      - { name: soundcloudUrl, label: SoundCloud URL, widget: string, required: false }
+      - { name: youtubeChannel, label: YouTube Channel URL, widget: string, required: false }
+      - { name: instagram, label: Instagram URL, widget: string, required: false }
+      - { name: tiktok, label: TikTok URL, widget: string, required: false }
+      - { name: twitter, label: Twitter/X URL, widget: string, required: false }
+      - name: pressQuotes
+        label: Press Quotes
+        widget: list
+        required: false
+        fields:
+          - { name: quote, label: Quote, widget: text }
+          - { name: source, label: Source, widget: string }
+      - name: musicVideos
+        label: Music Videos
+        widget: list
+        required: false
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: youtubeId, label: YouTube ID, widget: string }
+
+  - name: releases
+    label: Releases
+    folder: src/content/releases
+    create: true
+    slug: "{{slug}}"
+    identifier_field: title
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: slug, label: Slug, widget: string }
+      - name: artist
+        label: Artist
+        widget: relation
+        collection: artists
+        search_fields: [name]
+        value_field: "{{slug}}"
+        display_fields: [name]
+      - { name: releaseDate, label: Release Date, widget: datetime }
+      - name: type
+        label: Type
+        widget: select
+        options: [Album, EP, Single, Mixtape]
+      - { name: coverArt, label: Cover Art, widget: image, required: false }
+      - { name: catalogNumber, label: Catalog Number, widget: string, required: false, hint: "e.g. PR6-001" }
+      - { name: presaveEnabled, label: Enable Pre-Save Page, widget: boolean, default: false }
+      - name: tracklist
+        label: Tracklist
+        widget: list
+        fields:
+          - { name: number, label: Track #, widget: number, value_type: int }
+          - { name: title, label: Title, widget: string }
+          - { name: duration, label: Duration (mm:ss), widget: string, required: false }
+          - { name: features, label: Features, widget: string, required: false }
+          - { name: previewUrl, label: 30s Preview URL, widget: string, required: false }
+          - { name: lyrics, label: Lyrics, widget: markdown, required: false }
+      - name: streamingLinks
+        label: Streaming Links
+        widget: object
+        fields:
+          - { name: spotify, label: Spotify, widget: string, required: false }
+          - { name: appleMusic, label: Apple Music, widget: string, required: false }
+          - { name: tidal, label: Tidal, widget: string, required: false }
+          - { name: amazon, label: Amazon Music, widget: string, required: false }
+          - { name: youtubeMusic, label: YouTube Music, widget: string, required: false }
+          - { name: soundcloud, label: SoundCloud, widget: string, required: false }
+          - { name: bandcamp, label: Bandcamp, widget: string, required: false }
+          - { name: deezer, label: Deezer, widget: string, required: false }
+      - name: credits
+        label: Credits
+        widget: list
+        required: false
+        fields:
+          - { name: role, label: Role, widget: string }
+          - { name: name, label: Name, widget: string }
+      - name: syncMetadata
+        label: Sync Licensing Metadata
+        widget: object
+        required: false
+        fields:
+          - { name: availableForSync, label: Available for Sync, widget: boolean, default: false }
+          - name: mood
+            label: Mood
+            widget: select
+            multiple: true
+            options: [Dark, Uplifting, Tense, Romantic, Hype, Melancholic, Energetic, Chill]
+            required: false
+          - { name: bpm, label: BPM, widget: number, required: false, value_type: int }
+          - { name: hasVocals, label: Has Vocals, widget: boolean, default: true }
+
+  - name: events
+    label: Events / Shows
+    folder: src/content/events
+    create: true
+    slug: "{{fields.artist}}-{{year}}-{{month}}-{{day}}"
+    fields:
+      - { name: date, label: Date, widget: datetime }
+      - name: artist
+        label: Artist
+        widget: relation
+        collection: artists
+        search_fields: [name]
+        value_field: "{{slug}}"
+        display_fields: [name]
+      - { name: venue, label: Venue, widget: string }
+      - { name: city, label: City, widget: string }
+      - { name: country, label: Country, widget: string }
+      - { name: lat, label: Latitude, widget: number, required: false }
+      - { name: lng, label: Longitude, widget: number, required: false }
+      - { name: ticketUrl, label: Ticket URL, widget: string, required: false }
+      - { name: soldOut, label: Sold Out, widget: boolean, default: false }
+
+  - name: journal
+    label: Journal Posts
+    folder: src/content/journal
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: slug, label: Slug, widget: string }
+      - { name: publishedAt, label: Published At, widget: datetime }
+      - name: category
+        label: Category
+        widget: select
+        options: [News, Interviews, Behind the Scenes, Toronto Scene, Release Announcements, Signings]
+      - { name: heroImage, label: Hero Image, widget: image, required: false }
+      - { name: excerpt, label: Excerpt, widget: text }
+      - { name: author, label: Author, widget: string, default: "Prime6 Editorial" }
+      - { name: body, label: Body, widget: markdown }
+      - name: relatedArtists
+        label: Related Artists
+        widget: relation
+        collection: artists
+        search_fields: [name]
+        value_field: "{{slug}}"
+        display_fields: [name]
+        multiple: true
+        required: false
+
+  - name: pages
+    label: Pages (Singletons)
+    files:
+      - name: about
+        label: About Page
+        file: src/content/pages/about.md
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: manifesto, label: Manifesto, widget: markdown }
+          - { name: peterBio, label: Peter E. Bio, widget: markdown }
+          - name: milestones
+            label: Milestones
+            widget: list
+            fields:
+              - { name: year, label: Year, widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: description, label: Description, widget: text }
+      - name: forArtists
+        label: For Artists Page
+        file: src/content/pages/for-artists.md
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: intro, label: Intro, widget: markdown }
+      - name: sync
+        label: Sync Page
+        file: src/content/pages/sync.md
+        fields:
+          - { name: title, label: Title, widget: string }
+          - { name: pitch, label: Pitch, widget: markdown }
+      - name: homepage
+        label: Homepage Settings
+        file: src/content/pages/homepage.md
+        fields:
+          - { name: heroHeadline, label: Hero Headline, widget: string }
+          - { name: heroSubtext, label: Hero Subtext, widget: string }
+          - { name: manifestoShort, label: Short Manifesto, widget: text }
+          - { name: latestReleaseSlug, label: Pinned Release Slug, widget: string, required: false }
+
+  - name: settings
+    label: Site Settings
+    files:
+      - name: global
+        label: Global
+        file: src/content/pages/settings.md
+        fields:
+          - { name: contactEmail, label: General Contact Email, widget: string }
+          - { name: pressEmail, label: Press Email, widget: string }
+          - { name: submissionsEmail, label: Submissions Email, widget: string }
+          - { name: phone, label: Phone, widget: string, default: "647-391-5336" }
+          - { name: address, label: Address, widget: string }
+          - { name: instagram, label: Instagram URL, widget: string }
+          - { name: tiktok, label: TikTok URL, widget: string }
+          - { name: youtube, label: YouTube URL, widget: string }
+          - { name: spotifyLabelUrl, label: Spotify Label URL, widget: string }
+          - { name: appleMusicLabelUrl, label: Apple Music Label URL, widget: string }
